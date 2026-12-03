@@ -38,6 +38,17 @@ const SELECT_WITH_USER = `
 const Model = {
     STATUSES,
 
+    async getSubmitter(userId) {
+        const [rows] = await db.query(
+            `SELECT full_name AS userName, email AS userEmail, mobile AS userMobile
+             FROM users
+             WHERE id = ?
+             LIMIT 1`,
+            [toBinaryUUID(userId)]
+        );
+        return rows[0] || null;
+    },
+
     async create({ userId, upiTxnId, amount, plan }) {
         const [result] = await db.query(
             `INSERT INTO export_payments (user_id, amount, plan, upi_txn_id, status)

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart'show BoxConstraints,Orientation;
+import 'package:flutter/widgets.dart' show BoxConstraints, Orientation;
 
 class SizeConfig {
   static double width = 0;

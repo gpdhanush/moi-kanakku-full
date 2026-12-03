@@ -10,6 +10,7 @@
 analyzer:
   errors:
     dead_null_aware_expression: ignore
+    deprecated_member_use: ignore
     non_constant_identifier_names: ignore
   exclude:
     - build/**

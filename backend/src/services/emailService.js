@@ -487,6 +487,23 @@ function getAdminRegistrationEmailContent(userData) {
     });
 }
 
+function getExportPaymentSubmittedEmailContent(payment) {
+    const fields = [
+        ['User ID', payment.userId],
+        ['Name', payment.userName],
+        ['Email', payment.userEmail],
+        ['Mobile', payment.userMobile],
+        ['Plan', payment.plan],
+        ['Amount (INR)', Number(payment.amount).toFixed(2)],
+        ['UPI transaction ID', payment.upiTxnId],
+    ];
+    const rows = fields.map(([label, value]) => `<tr><td style="padding:8px 0;color:#686868;"><strong style="color:#171717;">${escapeHtml(label)}:</strong></td><td style="padding:8px 0;color:#171717;">${escapeHtml(value || 'N/A')}</td></tr>`).join('');
+    return getBrandedEmailContent({
+        title: 'New export payment submitted',
+        body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-spacing:0;padding:12px 22px;background:#f1efe7;border:1px solid #e4e1d9;border-radius:16px;font-size:15px;line-height:22px;">${rows}</table><p style="margin:18px 0 0;color:#686868;font-size:15px;line-height:24px;">This payment is pending admin verification.</p>`,
+    });
+}
+
 function getWelcomeEmailContent(name) {
     const safeName = escapeHtml(name || 'User');
     return getBrandedEmailContent({
@@ -658,6 +675,7 @@ module.exports = {
     getOtpEmailContent,
     getBrandedEmailContent,
     getAdminRegistrationEmailContent,
+    getExportPaymentSubmittedEmailContent,
     createEmailTransporter,
     formatEmailFrom,
     getReplyToEmail,

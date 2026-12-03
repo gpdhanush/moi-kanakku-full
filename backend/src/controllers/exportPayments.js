@@ -11,6 +11,7 @@ const { getExportPaymentConfig, findPlan, DEFAULT_PLAN } = require('../config/ex
 const { ExportPaymentSettings } = require('../models/exportPaymentSettings');
 const { queuePushNotification } = require('./notificationController');
 const { Notification, NotificationType } = require('../models/notificationModels');
+const { queueEmail, getExportPaymentSubmittedEmailContent } = require('../services/emailService');
 
 // UPI transaction reference numbers (UTR / "UPI Ref No.") are 12 digits.
 const UPI_TXN_ID_PATTERN = /^\d{12}$/;
@@ -259,6 +260,8 @@ exports.controller = {
                 return fail(res, 409, 'This transaction ID has already been used.');
             }
 
+            const submitter = await Model.getSubmitter(userId);
+
             let created;
             try {
                 created = await Model.create({ userId, upiTxnId, amount: plan.amount, plan: plan.id });
@@ -278,6 +281,24 @@ exports.controller = {
                 metadata: { amount: plan.amount, plan: plan.id },
                 req,
             });
+
+            try {
+                queueEmail({
+                    to: 'agprakash406@gmail.com',
+                    subject: 'New export payment submitted for review',
+                    html: getExportPaymentSubmittedEmailContent({
+                        userId,
+                        userName: submitter?.userName,
+                        userEmail: submitter?.userEmail,
+                        userMobile: submitter?.userMobile,
+                        amount: plan.amount,
+                        plan: plan.id,
+                        upiTxnId,
+                    }),
+                }, `export-payment:${created.insertId}`);
+            } catch (notificationError) {
+                logger.error('Failed to queue export payment admin email:', notificationError);
+            }
 
             return res.status(200).json({ responseType: 'S', responseValue: await buildStatus(userId, req) });
         } catch (error) {
