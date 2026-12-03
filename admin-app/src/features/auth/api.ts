@@ -1,5 +1,6 @@
-import { apiClient } from '@/lib/axios';
-import { clearAuth, persistAdminSession } from '@/lib/auth';
+import { apiClient, ensureFreshAccessToken } from '@/lib/axios';
+import { clearAuth, getAuthToken, persistAdminSession } from '@/lib/auth';
+import { isAccessTokenExpiringSoon } from '@/lib/jwtExpiry';
 import type { AxiosError } from 'axios';
 
 export interface MoiApiResponse<T> {
@@ -248,10 +249,25 @@ export const authApi = {
   },
 
   /**
-   * Restore SPA session from HttpOnly cookies after reload.
+   * Restore the SPA session, refreshing through the HttpOnly cookie if needed.
    */
   restoreSession: async (): Promise<Omit<AdminUser, 'token'> | null> => {
     try {
+      const currentAccessToken = getAuthToken();
+      if (
+        !currentAccessToken ||
+        isAccessTokenExpiringSoon(currentAccessToken)
+      ) {
+        try {
+          const refreshed = await ensureFreshAccessToken(false);
+          if (!refreshed) {
+            await ensureFreshAccessToken(true);
+          }
+        } catch {
+          // A still-valid access cookie may restore a same-site session below.
+        }
+      }
+
       const response = await apiClient.get<MoiApiResponse<LoginApiUser>>(
         '/users/admin/session',
         { skipLoading: true, skipErrorHandler: true }

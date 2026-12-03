@@ -1,4 +1,9 @@
-import { getAuthToken, getRefreshToken, isAuthenticated } from './auth';
+import {
+  forceLogout,
+  getAuthToken,
+  getRefreshToken,
+  isAuthenticated,
+} from './auth';
 import { isAccessTokenExpiringSoon } from './jwtExpiry';
 import { ensureFreshAccessToken } from './axios';
 import { logger } from './logger';
@@ -35,8 +40,11 @@ export function scheduleAccessTokenRefresh(): void {
     refreshTimer = setTimeout(() => {
       void ensureFreshAccessToken(true)
         .then(() => scheduleAccessTokenRefresh())
-        .catch((err) => {
+        .catch(async (err) => {
           logger.warn('Scheduled token refresh failed', err);
+          if (!getAuthToken() && !getRefreshToken()) {
+            await forceLogout('Refresh token expired');
+          }
         });
     }, delay);
   } catch {
@@ -53,7 +61,9 @@ async function onVisibilityOrFocus(): Promise<void> {
       await ensureFreshAccessToken(true);
       scheduleAccessTokenRefresh();
     } catch {
-      // ensureFreshAccessToken / axios may forceLogout on hard failure
+      if (!getAuthToken() && !getRefreshToken()) {
+        await forceLogout('Refresh token expired');
+      }
     }
   }
 }

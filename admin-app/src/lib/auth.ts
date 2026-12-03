@@ -3,9 +3,8 @@
  *
  * - Never write JWTs to localStorage.
  * - Prefer HttpOnly cookies when same-site.
- * - Keep access JWT in memory; keep refresh JWT in memory + sessionStorage
- *   (tab-scoped) so overnight / soft reloads can refresh without re-login.
- *   Closing the browser tab clears sessionStorage.
+ * - Keep access JWT in memory; use the HttpOnly refresh cookie across browser
+ *   restarts and mirror the refresh JWT in tab sessionStorage when available.
  */
 
 import { logger } from './logger';

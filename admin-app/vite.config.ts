@@ -8,6 +8,10 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   test: {
     environment: "jsdom",
+    environmentOptions: {
+      jsdom: { url: "http://localhost/" },
+    },
+    setupFiles: ["./src/test/setupStorage.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
   },
   // Base public path when served in production

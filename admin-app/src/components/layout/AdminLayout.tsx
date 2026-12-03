@@ -6,18 +6,12 @@ import { AppFooter } from "./AppFooter";
 import {
   getAuthToken,
   getCurrentUserAsync,
-  getRefreshToken,
   purgeLegacyTokenStorage,
 } from "@/lib/auth";
 import { authApi } from "@/features/auth/api";
-import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { Loader2 } from "lucide-react";
 import { logger } from "@/lib/logger";
-
-function IdleTimeoutGuard() {
-  useIdleTimeout({ enabled: true });
-  return null;
-}
+import { isAccessTokenExpiringSoon } from "@/lib/jwtExpiry";
 
 export function AdminLayout() {
   const [isLoading, setIsLoading] = useState(true);
@@ -29,11 +23,13 @@ export function AdminLayout() {
       try {
         purgeLegacyTokenStorage();
 
-        // Cross-origin (admin host ≠ API host): cookies are blocked.
-        // If login already stored a Bearer token in memory, trust it and
-        // skip /admin/session (that call 401s without cookies and is noise).
         const memoryUser = await getCurrentUserAsync();
-        if (memoryUser?.id && getAuthToken()) {
+        const accessToken = getAuthToken();
+        if (
+          memoryUser?.id &&
+          accessToken &&
+          !isAccessTokenExpiringSoon(accessToken)
+        ) {
           setIsAuth(true);
           try {
             const { scheduleAccessTokenRefresh } = await import(
@@ -46,25 +42,14 @@ export function AdminLayout() {
           return;
         }
 
-        // Soft reload: mint access from tab-scoped refresh, then optional session.
-        try {
-          const { ensureFreshAccessToken } = await import("@/lib/axios");
-          await ensureFreshAccessToken(false);
-        } catch {
-          // fall through
-        }
-
-        let restored = null;
-        // Only probe cookie session when we still lack a Bearer (same-site deploys).
-        if (!getAuthToken()) {
-          restored = await authApi.restoreSession();
-        }
-
-        const user =
-          restored ||
-          (await getCurrentUserAsync()) ||
-          (getRefreshToken() ? await getCurrentUserAsync() : null);
-        const ok = !!(user?.id && (getAuthToken() || getRefreshToken()));
+        const user = await authApi.restoreSession();
+        const refreshedUser = user || (await getCurrentUserAsync());
+        const refreshedToken = getAuthToken();
+        const ok = Boolean(
+          refreshedUser?.id &&
+            refreshedToken &&
+            !isAccessTokenExpiringSoon(refreshedToken)
+        );
         setIsAuth(ok);
         if (ok) {
           try {
@@ -104,7 +89,6 @@ export function AdminLayout() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      <IdleTimeoutGuard />
       <AdminSidebar collapsed={collapsed} onCollapsedChange={setCollapsed} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <AdminHeader

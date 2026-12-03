@@ -26,6 +26,7 @@ import {
 import { authApi, AuthLoginError } from "@/features/auth/api";
 import { toast } from "@/hooks/use-toast";
 import {
+  getAuthToken,
   getCurrentUserAsync,
   persistAdminSession,
   setMfaPendingLogin,
@@ -33,6 +34,7 @@ import {
   purgeLegacyTokenStorage,
 } from "@/lib/auth";
 import { ENV_CONFIG } from "@/lib/config";
+import { isAccessTokenExpiringSoon } from "@/lib/jwtExpiry";
 import { cn } from "@/lib/utils";
 
 const MAX_ATTEMPTS = 3;
@@ -93,25 +95,22 @@ export default function Login() {
   useEffect(() => {
     const redirectIfAuthed = async () => {
       purgeLegacyTokenStorage();
-      const { getAuthToken, getRefreshToken } = await import("@/lib/auth");
-      if ((await getCurrentUserAsync())?.id && getAuthToken()) {
+      const existingToken = getAuthToken();
+      if (
+        (await getCurrentUserAsync())?.id &&
+        existingToken &&
+        !isAccessTokenExpiringSoon(existingToken)
+      ) {
         navigate("/dashboard", { replace: true });
         return;
       }
-      try {
-        const { ensureFreshAccessToken } = await import("@/lib/axios");
-        await ensureFreshAccessToken(false);
-      } catch {
-        // no tab refresh / cookies — stay on login
-      }
-      if (!getAuthToken() && !getRefreshToken()) {
-        // Cross-origin: /admin/session will 401 without cookies — skip probe.
-        return;
-      }
-      const restored = getAuthToken()
-        ? await getCurrentUserAsync()
-        : await authApi.restoreSession();
-      if (restored || (await getCurrentUserAsync())) {
+      const restored = await authApi.restoreSession();
+      const restoredToken = getAuthToken();
+      if (
+        restored?.id &&
+        restoredToken &&
+        !isAccessTokenExpiringSoon(restoredToken)
+      ) {
         navigate("/dashboard", { replace: true });
       }
     };

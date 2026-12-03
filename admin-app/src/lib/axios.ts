@@ -7,6 +7,7 @@ import axios, {
 import { API_CONFIG } from './config';
 import { logger } from './logger';
 import {
+  clearAuth,
   forceLogout,
   getAuthToken,
   getCsrfToken,
@@ -71,19 +72,24 @@ async function refreshAccessToken(): Promise<void> {
 
   refreshPromise = (async () => {
     const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-      // Last resort: cookie-only refresh (same-site deployments).
-    }
-
-    const response = await axios.post(
-      `${API_CONFIG.BASE_URL}/users/admin/refresh`,
-      refreshToken ? { refreshToken } : {},
-      {
-        headers: { 'Content-Type': 'application/json' },
-        timeout: 30000,
-        withCredentials: true,
+    let response: AxiosResponse;
+    try {
+      response = await axios.post(
+        `${API_CONFIG.BASE_URL}/users/admin/refresh`,
+        refreshToken ? { refreshToken } : {},
+        {
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 30000,
+          withCredentials: true,
+        }
+      );
+    } catch (error) {
+      const status = axios.isAxiosError(error) ? error.response?.status : null;
+      if (status === 400 || status === 401 || status === 403) {
+        await clearAuth();
       }
-    );
+      throw error;
+    }
 
     const data = response.data as {
       responseType?: string;
@@ -148,9 +154,9 @@ export async function ensureFreshAccessToken(
   if (!forceRefresh && current && !isAccessTokenExpiringSoon(current)) {
     return current;
   }
-  // Anonymous: no memory/session refresh — skip (avoids /refresh spam on /login).
-  // Soft reload overnight still has tab-scoped refresh in sessionStorage.
-  if (!getRefreshToken() && !current) {
+  // Cookie-only sessions have no JS-readable refresh token. Callers restoring
+  // an existing session can force a cookie-based refresh even after tab closure.
+  if (!forceRefresh && !getRefreshToken() && !current) {
     return null;
   }
   await refreshAccessToken();

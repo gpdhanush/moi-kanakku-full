@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
@@ -6,8 +6,6 @@ import {
   Settings as SettingsIcon,
   Palette,
   Shield,
-  Timer,
-  Clock,
   Lock,
   Key,
   User,
@@ -46,14 +44,11 @@ import { authApi, mfaApi } from "@/features/auth/api";
 import { getCurrentUser } from "@/lib/auth";
 import {
   applyThemeColor,
-  getSessionTimeout,
   getThemeColor,
-  MAX_SESSION_TIMEOUT,
-  MIN_SESSION_TIMEOUT,
-  setSessionTimeout as saveSessionTimeout,
 } from "@/lib/settingsPrefs";
 
 const themeColors = [
+  { name: "Indigo Soft", value: "242 57% 58%" },
   { name: "Blue", value: "217 91% 60%" },
   { name: "Green", value: "142 71% 45%" },
   { name: "Purple", value: "262 83% 58%" },
@@ -69,19 +64,7 @@ const themeColors = [
   { name: "Violet", value: "258 90% 66%" },
   { name: "Rose", value: "350 89% 60%" },
   { name: "Sky", value: "199 89% 48%" },
-  { name: "Indigo Soft", value: "242 57% 58%" },
 ];
-
-function formatInactivityLabel(minutes: number): string {
-  if (minutes < 60) {
-    return `${minutes} minute${minutes !== 1 ? "s" : ""} of inactivity`;
-  }
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-  const hourPart = `${hours} hour${hours !== 1 ? "s" : ""}`;
-  if (!mins) return `${hourPart} of inactivity`;
-  return `${hourPart} ${mins} minute${mins !== 1 ? "s" : ""} of inactivity`;
-}
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -92,8 +75,6 @@ export default function Settings() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [selectedColor, setSelectedColor] = useState(getThemeColor);
-  const [sessionTimeout, setSessionTimeout] = useState(getSessionTimeout);
-  const [isSavingTimeout, setIsSavingTimeout] = useState(false);
   const [userTick, setUserTick] = useState(0);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -234,7 +215,6 @@ export default function Settings() {
     const color = getThemeColor();
     applyThemeColor(color);
     setSelectedColor(color);
-    setSessionTimeout(getSessionTimeout());
   }, []);
 
   const handleColorChange = useCallback((colorValue: string) => {
@@ -245,36 +225,6 @@ export default function Settings() {
       description: "Primary color applied across the dashboard.",
     });
   }, []);
-
-  const handleSaveSessionTimeout = useCallback(() => {
-    const timeout = Number(sessionTimeout);
-    if (
-      !Number.isFinite(timeout) ||
-      timeout < MIN_SESSION_TIMEOUT ||
-      timeout > MAX_SESSION_TIMEOUT
-    ) {
-      toast({
-        title: "Invalid timeout",
-        description: `Enter a value between ${MIN_SESSION_TIMEOUT} and ${MAX_SESSION_TIMEOUT} minutes.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSavingTimeout(true);
-    const saved = saveSessionTimeout(timeout);
-    setSessionTimeout(saved);
-    setIsSavingTimeout(false);
-    toast({
-      title: "Session timeout saved",
-      description: `You will be logged out after ${formatInactivityLabel(saved)}.`,
-    });
-  }, [sessionTimeout]);
-
-  const inactivityLabel = useMemo(
-    () => formatInactivityLabel(Number(sessionTimeout) || 0),
-    [sessionTimeout]
-  );
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -473,71 +423,6 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card border-2">
-            <CardHeader className="pb-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-primary/10 p-2">
-                  <Timer className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle>Session Timeout</CardTitle>
-                  <CardDescription>
-                    Configure automatic logout after inactivity
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-4 rounded-lg border-2 border-border/50 bg-muted/40 p-4">
-                <div className="flex items-center justify-center">
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      min={MIN_SESSION_TIMEOUT}
-                      max={MAX_SESSION_TIMEOUT}
-                      value={sessionTimeout}
-                      onChange={(e) =>
-                        setSessionTimeout(Number(e.target.value) || 0)
-                      }
-                      className="w-32 pr-12 text-center text-lg font-semibold"
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      min
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" />
-                  <span>{inactivityLabel}</span>
-                </div>
-                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <Lock className="h-3 w-3" />
-                  <span>
-                    Range: {MIN_SESSION_TIMEOUT} - {MAX_SESSION_TIMEOUT} minutes
-                    (1 day)
-                  </span>
-                </div>
-              </div>
-
-              <Button
-                onClick={handleSaveSessionTimeout}
-                disabled={isSavingTimeout}
-                className="w-full"
-              >
-                {isSavingTimeout ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="mr-2 h-4 w-4" />
-                    Save Session Timeout
-                  </>
-                )}
-              </Button>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-6">
