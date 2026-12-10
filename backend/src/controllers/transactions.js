@@ -168,6 +168,7 @@ exports.controller = {
             };
 
             const result = await Model.create(payload);
+            clearTransactionCaches(userId);
 
             recordAuditLog({
                 userId,
@@ -348,6 +349,7 @@ exports.controller = {
 
             // Fetch full transaction details to return
             const transaction = await Model.readById(result.insertId, userId);
+            clearTransactionCaches(userId);
 
             recordAuditLog({
                 userId,
@@ -607,11 +609,11 @@ exports.controller = {
                 }
             }
 
-            clearTransactionCaches(transactions[0]?.userId);
+            clearTransactionCaches(authenticatedUserId);
 
-            if (results.length > 0 && transactions[0]?.userId) {
+            if (results.length > 0 && authenticatedUserId) {
                 recordAuditLog({
-                    userId: transactions[0].userId,
+                    userId: authenticatedUserId,
                     action: 'TRANSACTION_CREATE',
                     entityType: 'transaction',
                     entityId: null,

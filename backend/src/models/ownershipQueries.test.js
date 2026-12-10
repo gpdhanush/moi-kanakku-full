@@ -7,6 +7,7 @@ Module._load = function (request, parent, isMain) {
     return originalLoad.call(this, request, parent, isMain);
 };
 const Transactions = require('./transactions');
+const Defaults = require('./defaults');
 const Persons = require('./moiPersons');
 const TransactionFunctions = require('./transactionFunctions');
 Module._load = originalLoad;
@@ -40,6 +41,26 @@ async function testTransactionListScopesEveryJoinToItsOwner() {
     assert.match(listSql, /tf\.user_id = t\.user_id/);
     assert.match(listSql, /t\.default_function_id = df\.id/);
     assert.deepStrictEqual(statements[0].params, [2]);
+}
+
+async function testTotalsIncludeLegacyRowsWithNullDeletionFlag() {
+    let statement;
+    await withQueryStub(async (sql) => {
+        statement = sql;
+        return [[{
+            invest_amount: 0,
+            return_amount: 0,
+            invest_things: 0,
+            return_things: 0,
+            total_members: 0,
+            invest_members: 0,
+            return_members: 0,
+        }], []];
+    }, async () => {
+        await Defaults.totalAmount('2');
+    });
+
+    assert.ok(statement.includes('is_deleted = 0 OR is_deleted IS NULL'));
 }
 
 async function testTransactionMutationCannotChangeOwner() {
@@ -112,6 +133,7 @@ async function testPersonDeleteCannotCascadeAnotherOwnersTransactions() {
 
 async function main() {
     await testTransactionListScopesEveryJoinToItsOwner();
+    await testTotalsIncludeLegacyRowsWithNullDeletionFlag();
     await testTransactionMutationCannotChangeOwner();
     await testTransactionDeleteIsOwnerScoped();
     await testPersonAndFunctionReadsAreOwnerScoped();

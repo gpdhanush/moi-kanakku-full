@@ -13,6 +13,7 @@ const FunctionModel = require('../models/transactionFunctions');
 const DefaultModel = require('../models/moiDefaultFunctions');
 const User = require('../models/user');
 const AuditLogs = require('../models/auditLogs');
+const cache = require('../utils/cache');
 Module._load = originalLoad;
 
 const targets = [Model, PersonModel, FunctionModel, DefaultModel, User, AuditLogs];
@@ -183,6 +184,33 @@ async function testDefaultSourceAvoidsCollidingPersonalIdLookup() {
     assert.strictEqual(createdPayload.transactionFunctionName, 'Global default');
 }
 
+async function testCreateInvalidatesUserTotalsCache() {
+    const deletedKeys = [];
+    const originalCacheDel = cache.del;
+    cache.del = (key) => {
+        deletedKeys.push(key);
+        return originalCacheDel.call(cache, key);
+    };
+
+    try {
+        stubValidPersonAndUser();
+        stubCreatedTransaction();
+
+        const res = responseRecorder();
+        await controller.createV2(request({
+            personId: '10',
+            transactionDate: '2026-01-01',
+            type: 'RETURN',
+            amount: 100,
+        }), res);
+
+        assert.strictEqual(res.statusCode, 201);
+        assert.ok(deletedKeys.includes('user:totalAmount:2'));
+    } finally {
+        cache.del = originalCacheDel;
+    }
+}
+
 async function testCrossOwnerTransactionIsNotVisibleOrMutable() {
     stub(Model, 'readById', async (_id, userId) => {
         assert.strictEqual(userId, '2');
@@ -242,6 +270,8 @@ async function main() {
         await testOwnerCannotCreateWithAnotherOwnersFunction();
         restoreStubs();
         await testDefaultSourceAvoidsCollidingPersonalIdLookup();
+        restoreStubs();
+        await testCreateInvalidatesUserTotalsCache();
         restoreStubs();
         await testCrossOwnerTransactionIsNotVisibleOrMutable();
         restoreStubs();

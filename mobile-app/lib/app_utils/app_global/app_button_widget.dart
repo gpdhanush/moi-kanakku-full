@@ -98,39 +98,38 @@ class AppButton extends StatelessWidget {
               height: isDark ? 50 : 52,
               child: Center(
                 child: isLoading
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      color: contentColor,
-                      strokeWidth: 2.5,
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (effectiveIcon != null) ...[
-                        HugeIcon(
-                          icon: effectiveIcon,
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
                           color: contentColor,
-                          size: 19,
-                          strokeWidth: 2.0,
+                          strokeWidth: 2.5,
                         ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        title,
-                        style: AppTextStyles.textButtonStyle.copyWith(
-                          color: contentColor,
-                          decoration: TextDecoration.none,
-                          fontWeight: fontWeight ?? FontWeight.w700,
-                          fontSize: 15.5,
-                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (effectiveIcon != null) ...[
+                            HugeIcon(
+                              icon: effectiveIcon,
+                              color: contentColor,
+                              size: 19,
+                              strokeWidth: 2.0,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Text(
+                            title,
+                            style: AppTextStyles.textButtonStyle.copyWith(
+                              color: contentColor,
+                              decoration: TextDecoration.none,
+                              fontWeight: fontWeight ?? FontWeight.w700,
+                              fontSize: 15.5,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
               ),
             ),
           ),
