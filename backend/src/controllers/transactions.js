@@ -764,7 +764,7 @@ exports.controller = {
      */
     update: async (req, res) => {
         try {
-            const { transactionId, firstName, secondName, business, city, mobile, 
+            const { transactionId, firstName, secondName, business, city, mobile,
                     transactionDate, type, amount, itemName, notes, isCustom, is_custom, customFunction,
                     transactionFunctionId, defaultFunctionId, functionSource } = req.body;
             const userId = req.authenticatedUserId;

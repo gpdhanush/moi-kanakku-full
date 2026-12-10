@@ -223,13 +223,29 @@ const Model = {
   async delete(id, userId = null) {
     // Hard delete (persons table doesn't have is_deleted column)
     const ownerClause = userId ? ' AND user_id = ?' : '';
+    const referenceGuard = userId
+      ? ` AND NOT EXISTS (
+          SELECT 1 FROM transactions t
+          WHERE t.person_id = ${table}.id AND t.user_id <> ${table}.user_id
+        )`
+      : '';
     const [result] = await db.query(
-      `DELETE FROM ${table} WHERE id = ?${ownerClause}`,
+      `DELETE FROM ${table} WHERE id = ?${ownerClause}${referenceGuard}`,
       [
         toBinaryUUID(id),
         ...(userId ? [toBinaryUUID(userId)] : []),
       ],
     );
+    if (userId && result.affectedRows === 0) {
+      const [foreignReferences] = await db.query(
+        `SELECT 1 FROM transactions
+         WHERE person_id = ? AND user_id <> ? LIMIT 1`,
+        [toBinaryUUID(id), toBinaryUUID(userId)],
+      );
+      if (foreignReferences.length > 0) {
+        return { ...result, blockedByForeignTransactions: true };
+      }
+    }
     return result;
   },
 

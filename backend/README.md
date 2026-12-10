@@ -78,6 +78,16 @@ npm run restart
 
 This updates `tmp/restart.txt` to request a LiteSpeed/Passenger restart and prints the exact file path and modification time. Activation is deferred to Passenger; a successful command only confirms the restart request was written, not that the application has restarted.
 
+## Transaction ownership hardening
+
+User transaction, person, and transaction-function endpoints derive the owner from the authenticated token. Transaction dropdown entries now distinguish global defaults (`source: default`) from user-owned functions (`source: personal`); clients must submit the matching `defaultFunctionId` or `transactionFunctionId` together with `functionSource`.
+
+The schema draft is [migrations/drafts/transaction_owner_constraints.sql](migrations/drafts/transaction_owner_constraints.sql). It is **not approved for production execution**. The application code using the explicit default-function reference requires `transactions.default_function_id`; deploy the backend and mobile contract only after a full verified backup, a reviewed mapping for every affected row, the required live-schema adaptations, and successful migration preflight. Existing mappings must not be inferred from function names.
+
+Deployment order after approval: verify the live audit and backup, apply the reviewed source mapping and schema phases, deploy the matching backend and mobile release, request the LiteSpeed restart, then verify the new build via startup logs and authenticated API responses. Restart-marker output alone is not activation evidence.
+
+Rollback before any database migration is a code rollback. After schema or data changes, restore the verified database backup and roll back the backend/mobile versions together; do not point the old application at migrated transaction references.
+
 ---
 
 ## 🌐 API Endpoints Overview

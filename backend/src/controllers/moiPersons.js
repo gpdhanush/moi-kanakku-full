@@ -28,7 +28,8 @@ const formatAdminPerson = (person) => ({
 
 exports.controller = {
   list: async (req, res) => {
-    const { userId, search, page, limit } = req.body;
+    const { search, page, limit } = req.body;
+    const userId = req.authenticatedUserId;
     try {
       const idCheck = validateUuid(userId, "userId");
       if (!idCheck.ok) return sendUuidError(res, idCheck.message);
@@ -73,8 +74,8 @@ exports.controller = {
 
   create: async (req, res) => {
     try {
-      const { userId, firstName, secondName, business, city, mobile } =
-        req.body;
+      const { firstName, secondName, business, city, mobile } = req.body;
+      const userId = req.authenticatedUserId;
 
       if (!userId || !firstName) {
         return res.status(400).json({
@@ -170,8 +171,8 @@ exports.controller = {
 
   update: async (req, res) => {
     try {
-      const { userId, id, firstName, secondName, business, city, mobile } =
-        req.body;
+      const { id, firstName, secondName, business, city, mobile } = req.body;
+      const userId = req.authenticatedUserId;
       if (!userId || !id || !firstName) {
         return res.status(400).json({
           responseType: "F",
@@ -275,6 +276,14 @@ exports.controller = {
       }
 
       const result = await Model.delete(id, userId);
+      if (result?.blockedByForeignTransactions) {
+        return res.status(409).json({
+          responseType: "F",
+          responseValue: {
+            message: "This person is linked to another user's transaction and cannot be deleted.",
+          },
+        });
+      }
       if (result && result.affectedRows > 0) {
         recordAuditLog({
           userId: existing.mp_um_id || existing.user_id || existing.userId || req.user?.userId,
@@ -339,7 +348,7 @@ exports.controller = {
 
   getPersonDetails: async (req, res) => {
     try {
-      const { userId } = req.body;
+      const userId = req.authenticatedUserId;
       const idCheck = validateUuid(userId, "userId");
       if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 

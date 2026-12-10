@@ -148,27 +148,17 @@ class _AddEditPageState extends State<AddEditPage> {
     if (!_formKey.currentState!.validate()) return;
 
     if (selectedFunction.isEmpty && selectedFunctionId == null) {
-      alertServices.errorToast(
-        lang.tr('transactions.selectFunction'),
-      );
+      alertServices.errorToast(lang.tr('transactions.selectFunction'));
       return;
     }
 
     if (isCustomFunction && customFunctionCtrl.text.trim().isEmpty) {
-      alertServices.errorToast(
-        lang.tr(
-          'transactions.customFunctionRequired',
-        ),
-      );
+      alertServices.errorToast(lang.tr('transactions.customFunctionRequired'));
       return;
     }
 
     if (amountCtrl.text.trim().isEmpty && thingsCtrl.text.trim().isEmpty) {
-      alertServices.errorToast(
-        lang.tr(
-          'transactions.amountOrThingRequired',
-        ),
-      );
+      alertServices.errorToast(lang.tr('transactions.amountOrThingRequired'));
       return;
     }
 
@@ -207,9 +197,7 @@ class _AddEditPageState extends State<AddEditPage> {
       }
     } catch (_) {
       closeProgress();
-      alertServices.errorToast(
-        lang.tr('common.tryAgain'),
-      );
+      alertServices.errorToast(lang.tr('common.tryAgain'));
     }
   }
 
@@ -476,7 +464,8 @@ class _AddEditPageState extends State<AddEditPage> {
         FocusScope.of(context).unfocus();
         final selectedValue = value?.toString().trim() ?? '';
         Map<String, dynamic>? select;
-        for (final option in functionsMaster.whereType<Map<String, dynamic>>()) {
+        for (final option
+            in functionsMaster.whereType<Map<String, dynamic>>()) {
           final source = option['source']?.toString() ?? '';
           final id = option['id']?.toString() ?? '';
           if ('$source:$id' == selectedValue) {
@@ -485,10 +474,11 @@ class _AddEditPageState extends State<AddEditPage> {
           }
         }
         if (select == null) return;
-        final source = select['source']?.toString();
-        final id = select['id']?.toString();
+        final selectedOption = select;
+        final source = selectedOption['source']?.toString();
+        final id = selectedOption['id']?.toString();
         setState(() {
-          selectedFunction = select?['name']?.toString().trim() ?? '';
+          selectedFunction = selectedOption['name']?.toString().trim() ?? '';
           selectedFunctionValue = selectedValue;
           selectedFunctionSource = source == 'custom' ? null : source;
           selectedFunctionId = source == 'personal' ? id : null;
@@ -498,9 +488,9 @@ class _AddEditPageState extends State<AddEditPage> {
             customFunctionCtrl.clear();
           }
 
-          if (select['date'] != null) {
+          if (selectedOption['date'] != null) {
             try {
-              final dateString = select['date'].toString();
+              final dateString = selectedOption['date'].toString();
               final parsedDate = DateTime.parse(dateString).toLocal();
               dateCtrl.text = AppDatePicker.formatForDisplay(parsedDate);
             } catch (_) {}

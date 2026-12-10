@@ -6,7 +6,7 @@ exports.controller = {
 
     totalAmount: async (req, res) => {
         try {
-            const { userId } = req.body;
+            const userId = req.authenticatedUserId;
             
             if (!userId) {
                 return res.status(400).json({ 

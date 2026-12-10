@@ -183,25 +183,15 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     final lang = context.read<LanguageProvider>();
     if (!_formKey.currentState!.validate()) return;
     if (selectedFunction.isEmpty && selectedFunctionId == null) {
-      alertServices.errorToast(
-        lang.tr('transactions.selectFunction'),
-      );
+      alertServices.errorToast(lang.tr('transactions.selectFunction'));
       return;
     }
     if (isCustomFunction && customFunctionCtrl.text.trim().isEmpty) {
-      alertServices.errorToast(
-        lang.tr(
-          'transactions.customFunctionRequired',
-        ),
-      );
+      alertServices.errorToast(lang.tr('transactions.customFunctionRequired'));
       return;
     }
     if (amountCtrl.text.trim().isEmpty && thingsCtrl.text.trim().isEmpty) {
-      alertServices.errorToast(
-        lang.tr(
-          'transactions.amountOrThingRequired',
-        ),
-      );
+      alertServices.errorToast(lang.tr('transactions.amountOrThingRequired'));
       return;
     }
 
@@ -214,15 +204,11 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       final personId = _extractPersonId(widget.person);
 
       if (userId == null) {
-        alertServices.errorToast(
-          lang.tr('transactions.userInfoMissing'),
-        );
+        alertServices.errorToast(lang.tr('transactions.userInfoMissing'));
         return;
       }
       if (!widget.isEdit && personId == null) {
-        alertServices.errorToast(
-          lang.tr('transactions.personInfoMissing'),
-        );
+        alertServices.errorToast(lang.tr('transactions.personInfoMissing'));
         return;
       }
 
@@ -294,9 +280,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       }
     } catch (e) {
       printContent('Error creating/updating transaction: $e');
-      alertServices.errorToast(
-        lang.tr('common.tryAgain'),
-      );
+      alertServices.errorToast(lang.tr('common.tryAgain'));
     } finally {
       alertServices.hideLoading();
     }
@@ -441,7 +425,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         if (selectedValue.isEmpty) return;
 
         Map<String, dynamic>? selected;
-        for (final option in functionsMaster.whereType<Map<String, dynamic>>()) {
+        for (final option
+            in functionsMaster.whereType<Map<String, dynamic>>()) {
           final source = option['source']?.toString() ?? '';
           final id = option['id']?.toString() ?? '';
           if ('$source:$id' == selectedValue) {
@@ -450,11 +435,12 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           }
         }
         if (selected == null) return;
-        final source = selected['source']?.toString();
-        final id = selected['id']?.toString();
+        final selectedOption = selected;
+        final source = selectedOption['source']?.toString();
+        final id = selectedOption['id']?.toString();
 
         setState(() {
-          selectedFunction = selected['name']?.toString().trim() ?? '';
+          selectedFunction = selectedOption['name']?.toString().trim() ?? '';
           selectedFunctionValue = selectedValue;
           selectedFunctionSource = source == 'custom' ? null : source;
           selectedFunctionId = source == 'personal' ? id : null;

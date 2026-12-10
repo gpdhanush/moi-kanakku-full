@@ -12,7 +12,8 @@ exports.controller = {
      */
     create: async (req, res) => {
         try {
-            const { userId, functionName, functionDate, location, notes, imageUrl } = req.body;
+            const { functionName, functionDate, location, notes, imageUrl } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!userId || !functionName) {
                 return res.status(400).json({
@@ -76,7 +77,8 @@ exports.controller = {
      */
     list: async (req, res) => {
         try {
-            const { userId, startDate, endDate, limit = 100, offset = 0 } = req.body;
+            const { startDate, endDate, limit = 100, offset = 0 } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!userId) {
                 return res.status(400).json({
@@ -131,7 +133,7 @@ exports.controller = {
      */
     dropdown: async (req, res) => {
         try {
-            const { userId } = req.body;
+            const userId = req.authenticatedUserId;
             if (!userId) {
                 return res.status(400).json({ responseType: "F", responseValue: { message: "userId required" } });
             }

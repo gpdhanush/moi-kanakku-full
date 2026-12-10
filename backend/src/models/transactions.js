@@ -160,10 +160,8 @@ const Model = {
             LEFT JOIN transaction_functions tf
               ON t.transaction_function_id = tf.id
              AND tf.user_id = t.user_id
-             AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
             LEFT JOIN default_functions df
               ON t.default_function_id = df.id
-             AND df.is_deleted = 0
             ${where}
               AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
               AND (t.default_function_id IS NULL OR df.id IS NOT NULL)
@@ -420,9 +418,8 @@ const Model = {
              INNER JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
              LEFT JOIN transaction_functions tf
                ON t.transaction_function_id = tf.id
-              AND tf.user_id = t.user_id
-              AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
-             LEFT JOIN default_functions df ON t.default_function_id = df.id AND df.is_deleted = 0
+               AND tf.user_id = t.user_id
+              LEFT JOIN default_functions df ON t.default_function_id = df.id
              WHERE t.id = ?${ownerClause}
                AND (t.is_deleted = 0 OR t.is_deleted IS NULL)
                AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
@@ -505,7 +502,7 @@ const Model = {
             ]
         );
 
-        return result.changedRows > 0;
+        return result.affectedRows > 0;
     },
 
     /**
@@ -594,13 +591,12 @@ const Model = {
                       SELECT 1 FROM transaction_functions tf
                       WHERE tf.id = transactions.transaction_function_id
                         AND tf.user_id = transactions.user_id
-                        AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
                   )
               )
               AND (
                   transactions.default_function_id IS NULL OR EXISTS (
                       SELECT 1 FROM default_functions df
-                      WHERE df.id = transactions.default_function_id AND df.is_deleted = 0
+                      WHERE df.id = transactions.default_function_id
                   )
               )
         `;
@@ -675,8 +671,7 @@ const Model = {
              INNER JOIN persons p ON p.id = t.person_id AND p.user_id = t.user_id
              LEFT JOIN transaction_functions tf
                ON t.transaction_function_id = tf.id AND tf.user_id = t.user_id
-              AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
-             LEFT JOIN default_functions df ON t.default_function_id = df.id AND df.is_deleted = 0
+             LEFT JOIN default_functions df ON t.default_function_id = df.id
              WHERE t.user_id = ? AND t.person_id = ? 
                AND (t.is_deleted = 0 OR t.is_deleted IS NULL)
                AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
