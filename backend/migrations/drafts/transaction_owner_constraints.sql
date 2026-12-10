@@ -1,13 +1,19 @@
 -- DRAFT ONLY. Do not run against production.
 -- This schema draft targets the BIGINT UNSIGNED/InnoDB structure in the
 -- 2026-11-23 database snapshot. Confirm the live schema before adapting it.
+-- In phpMyAdmin, select the application database before running any statement.
+-- Verify with SELECT DATABASE(); the backend logs identify
+-- `floatwal_moi_kanakku_db`. Metadata checks below use SHOW, not
+-- information_schema, which may be inaccessible to the hosting DB user.
+-- Run only the read-only preflight/audit statements until every approval gate
+-- below is satisfied; do not execute this entire draft as one script.
 --
 -- Required gates before starting the migration process:
 -- 1. Take and verify a complete database backup.
 -- 2. Review the live ownership audit and transaction-to-function mapping.
 -- 3. Apply only explicitly approved mappings in a separate reviewed change.
 --    Do not infer a mapping from transaction_function_name.
--- 4. Confirm the existing FK names in information_schema. The DROP statements
+-- 4. Confirm existing FK names with SHOW CREATE TABLE. The DROP statements
 --    below match the dated snapshot and may not match the live database.
 --
 -- This file contains no data repair or transaction updates. MySQL/MariaDB DDL
@@ -19,21 +25,18 @@
 -- Confirm engines and column types before considering the DDL.
 SELECT VERSION() AS server_version;
 
-SELECT TABLE_NAME, ENGINE
-FROM information_schema.TABLES
-WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME IN ('persons', 'transactions', 'transaction_functions', 'default_functions');
+SHOW TABLE STATUS
+WHERE Name IN ('persons', 'transactions', 'transaction_functions', 'default_functions');
 
-SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE
-FROM information_schema.COLUMNS
-WHERE TABLE_SCHEMA = DATABASE()
-  AND (
-    (TABLE_NAME = 'persons' AND COLUMN_NAME IN ('id', 'user_id'))
-    OR (TABLE_NAME = 'transaction_functions' AND COLUMN_NAME IN ('id', 'user_id'))
-    OR (TABLE_NAME = 'transactions' AND COLUMN_NAME IN ('id', 'user_id', 'person_id', 'transaction_function_id'))
-    OR (TABLE_NAME = 'default_functions' AND COLUMN_NAME = 'id')
-  )
-ORDER BY TABLE_NAME, ORDINAL_POSITION;
+SHOW COLUMNS FROM persons;
+SHOW COLUMNS FROM transactions;
+SHOW COLUMNS FROM transaction_functions;
+SHOW COLUMNS FROM default_functions;
+
+SHOW CREATE TABLE persons;
+SHOW CREATE TABLE transactions;
+SHOW CREATE TABLE transaction_functions;
+SHOW CREATE TABLE default_functions;
 
 SELECT
     t.id AS transaction_id,
@@ -48,21 +51,15 @@ SELECT
     t.type,
     t.amount,
     t.is_deleted
-FROM transactions t
-LEFT JOIN persons p ON p.id = t.person_id
-LEFT JOIN transaction_functions tf ON tf.id = t.transaction_function_id
+FROM `floatwal_moi_kanakku_db`.`transactions` t
+LEFT JOIN `floatwal_moi_kanakku_db`.`persons` p ON p.id = t.person_id
+LEFT JOIN `floatwal_moi_kanakku_db`.`transaction_functions` tf
+    ON tf.id = t.transaction_function_id
 WHERE t.user_id <> p.user_id
    OR t.user_id <> tf.user_id
    OR p.id IS NULL
    OR tf.id IS NULL
 ORDER BY t.user_id, t.id;
-
-SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME
-FROM information_schema.KEY_COLUMN_USAGE
-WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME = 'transactions'
-  AND REFERENCED_TABLE_NAME IS NOT NULL
-ORDER BY CONSTRAINT_NAME, ORDINAL_POSITION;
 
 -- PHASE A: schema expansion only. Stop after this statement so the separately
 -- reviewed mapping can set default_function_id and clear default IDs from the
@@ -118,10 +115,12 @@ ALTER TABLE transactions
 
 -- Post-migration verification (must return zero rows).
 SELECT t.id, t.user_id, p.user_id AS person_owner_id, tf.user_id AS function_owner_id
-FROM transactions t
-LEFT JOIN persons p ON p.id = t.person_id
-LEFT JOIN transaction_functions tf ON tf.id = t.transaction_function_id
-LEFT JOIN default_functions df ON df.id = t.default_function_id
+FROM `floatwal_moi_kanakku_db`.`transactions` t
+LEFT JOIN `floatwal_moi_kanakku_db`.`persons` p ON p.id = t.person_id
+LEFT JOIN `floatwal_moi_kanakku_db`.`transaction_functions` tf
+    ON tf.id = t.transaction_function_id
+LEFT JOIN `floatwal_moi_kanakku_db`.`default_functions` df
+    ON df.id = t.default_function_id
 WHERE t.user_id <> p.user_id
    OR (t.transaction_function_id IS NOT NULL AND t.user_id <> tf.user_id)
    OR (t.default_function_id IS NOT NULL AND df.id IS NULL)

@@ -63,7 +63,7 @@ class AppButton extends StatelessWidget {
 
     return Container(
       width: width ?? double.infinity,
-      height: isDark ? 50 : 52,
+      constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         color: effectiveBackgroundColor,
@@ -88,12 +88,16 @@ class AppButton extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(radius),
-          child: Container(
-            alignment: Alignment.center,
-            child: isLoading
+        child: _AppButtonPressScale(
+          enabled: !isLoading,
+          child: InkWell(
+            onTap: isLoading ? null : onPressed,
+            splashFactory: InkSparkle.splashFactory,
+            borderRadius: BorderRadius.circular(radius),
+            child: SizedBox(
+              height: isDark ? 50 : 52,
+              child: Center(
+                child: isLoading
                 ? SizedBox(
                     width: 22,
                     height: 22,
@@ -126,9 +130,44 @@ class AppButton extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _AppButtonPressScale extends StatefulWidget {
+  const _AppButtonPressScale({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  State<_AppButtonPressScale> createState() => _AppButtonPressScaleState();
+}
+
+class _AppButtonPressScaleState extends State<_AppButtonPressScale> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    onTapDown: widget.enabled ? (_) => _setPressed(true) : null,
+    onTapUp: widget.enabled ? (_) => _setPressed(false) : null,
+    onTapCancel: widget.enabled ? () => _setPressed(false) : null,
+    child: AnimatedScale(
+      scale: _pressed ? 0.96 : 1,
+      duration: AppMotion.resolve(context, AppMotion.fast),
+      curve: AppMotion.enter,
+      child: widget.child,
+    ),
+  );
 }

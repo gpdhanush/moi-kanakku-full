@@ -65,7 +65,7 @@ flutter {
     source = "../.."
 }
 
-// Force compatible AndroidX versions for AGP 9.0.1
+// Force compatible AndroidX versions for AGP 9.1.1
 // These versions ensure compatibility across the dependency tree
 // DataStore 1.2.1 fixes 16 KB page-size crashes in libdatastore_shared_counter.so
 // (1.2.0 from shared_preferences_android is not 16 KB aligned)

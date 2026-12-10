@@ -18,7 +18,7 @@ class MoiInfoSectionLabel extends StatelessWidget {
     final label = uppercase ? title.toUpperCase() : title;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 0, bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -66,7 +66,7 @@ class MoiInfoCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: borderRadius ?? BorderRadius.circular(18),
+        borderRadius: borderRadius ?? AppRadius.cardAll,
         border: Border.all(color: colors.border.withValues(alpha: 0.72)),
         boxShadow: AppShadows.soft,
       ),
@@ -116,14 +116,17 @@ class MoiInfoTile extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: AppRadius.cardAll,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: iconBackground,
                       borderRadius: BorderRadius.circular(12),
@@ -136,7 +139,7 @@ class MoiInfoTile extends StatelessWidget {
                       strokeWidth: 1.8,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
