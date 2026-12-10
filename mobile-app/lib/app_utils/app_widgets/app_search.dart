@@ -10,6 +10,9 @@ import 'package:moi/app_configs/app_logs.dart';
 
 /// Modern search field with speech-to-text mic support.
 class SearchWidget extends StatefulWidget {
+  /// The fixed height used by search fields so containing layouts can size them.
+  static const double preferredHeight = 56;
+
   final String? hintText;
   final TextEditingController? controller;
   final Iterable<Widget>? trailing;
@@ -161,7 +164,7 @@ class _SearchWidgetState extends State<SearchWidget>
     );
 
     return Container(
-      height: 56,
+      height: SearchWidget.preferredHeight,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(5),

@@ -40,6 +40,9 @@ async function testTransactionListScopesEveryJoinToItsOwner() {
     assert.match(listSql, /p\.user_id = t\.user_id/);
     assert.match(listSql, /tf\.user_id = t\.user_id/);
     assert.match(listSql, /t\.default_function_id = df\.id/);
+    assert.match(listSql, /LEFT JOIN persons p/);
+    assert.doesNotMatch(listSql, /t\.transaction_function_id IS NULL OR tf\.id IS NOT NULL/);
+    assert.doesNotMatch(listSql, /t\.default_function_id IS NULL OR df\.id IS NOT NULL/);
     assert.deepStrictEqual(statements[0].params, [2]);
 }
 

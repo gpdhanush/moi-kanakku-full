@@ -30,6 +30,7 @@ WHERE Name IN ('persons', 'transactions', 'transaction_functions', 'default_func
 
 SHOW COLUMNS FROM persons;
 SHOW COLUMNS FROM transactions;
+SHOW COLUMNS FROM transactions LIKE 'default_function_id';
 SHOW COLUMNS FROM transaction_functions;
 SHOW COLUMNS FROM default_functions;
 
@@ -61,19 +62,37 @@ WHERE t.user_id <> p.user_id
    OR tf.id IS NULL
 ORDER BY t.user_id, t.id;
 
--- PHASE A: schema expansion only. Stop after this statement so the separately
--- reviewed mapping can set default_function_id and clear default IDs from the
--- personal-function column.
+-- PHASE A: `default_function_id` already exists in the target database
+-- (re-adding it causes MySQL error 1060). Verify its type above, then modify
+-- only the existing personal-function column. Stop after this statement so the
+-- separately reviewed mapping can be applied.
 ALTER TABLE transactions
-    ADD COLUMN default_function_id BIGINT UNSIGNED NULL AFTER transaction_function_id,
     MODIFY COLUMN transaction_function_id BIGINT UNSIGNED NULL;
 
 -- STOP. Apply only the reviewed mapping, then rerun the ownership/missing-
 -- reference audits. Continue with Phase B only if all audit rows are resolved.
 
 -- PHASE B: ownership constraints.
-ALTER TABLE persons
-    ADD UNIQUE KEY uq_person_id_user_id (id, user_id);
+-- Inspect these names before adding indexes. If a name already exists, verify
+-- Non_unique and Column_name/Seq_in_index; skip only an exact matching index.
+-- Do not drop or rename an index just to make the ALTER succeed.
+SHOW INDEX FROM persons
+WHERE Key_name = 'uq_person_id_user_id';
+
+SHOW INDEX FROM transaction_functions
+WHERE Key_name = 'uq_transaction_function_id_user_id';
+
+SHOW INDEX FROM transactions
+WHERE Key_name IN (
+    'idx_transactions_person_owner',
+    'idx_transactions_function_owner',
+    'idx_transactions_default_function'
+);
+
+-- Already present in the target database: SHOW INDEX confirmed this is a
+-- unique index on (id, user_id). Do not execute the ADD again.
+-- ALTER TABLE persons
+--     ADD UNIQUE KEY uq_person_id_user_id (id, user_id);
 
 ALTER TABLE transaction_functions
     ADD UNIQUE KEY uq_transaction_function_id_user_id (id, user_id);

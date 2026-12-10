@@ -561,15 +561,18 @@ class _TransactionDashboardState extends State<TransactionDashboard> {
 }
 
 class _OverviewSearchDelegate extends SliverPersistentHeaderDelegate {
+  static const double _extent =
+      SearchWidget.preferredHeight + (AppSpacing.sm * 2);
+
   final Widget child;
 
   const _OverviewSearchDelegate({required this.child});
 
   @override
-  double get minExtent => 80;
+  double get minExtent => _extent;
 
   @override
-  double get maxExtent => 80;
+  double get maxExtent => _extent;
 
   @override
   Widget build(

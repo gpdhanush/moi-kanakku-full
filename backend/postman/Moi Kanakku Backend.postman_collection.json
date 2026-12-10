@@ -1,0 +1,4290 @@
+{
+  "info": {
+    "name": "Moi Kanakku Backend API",
+    "description": "All Express routes mounted by backend/app.js. Set collection variables baseUrl and token before sending requests. Health endpoints use /health; API routes use /apis. Public login/verification endpoints omit bearer auth. Admin endpoints require an admin JWT in token. Non-GET requests include an empty JSON body template; replace it with endpoint-specific fields.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "Backend origin only; do not append /apis. The collection adds route prefixes."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "JWT without the Bearer prefix. Use a user token for user APIs or admin token for admin APIs."
+    },
+    {
+      "key": "filename",
+      "value": "REPLACE_ME",
+      "type": "string",
+      "description": "Replace with the actual filename used by the request."
+    },
+    {
+      "key": "id",
+      "value": "REPLACE_ME",
+      "type": "string",
+      "description": "Replace with the actual id used by the request."
+    },
+    {
+      "key": "notificationId",
+      "value": "REPLACE_ME",
+      "type": "string",
+      "description": "Replace with the actual notificationId used by the request."
+    },
+    {
+      "key": "personId",
+      "value": "REPLACE_ME",
+      "type": "string",
+      "description": "Replace with the actual personId used by the request."
+    },
+    {
+      "key": "userId",
+      "value": "REPLACE_ME",
+      "type": "string",
+      "description": "Replace with the actual userId used by the request."
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /health/live",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health/live",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /health/ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health/ready",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "POST /apis/users/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/login",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/google-login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/google-login",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/google",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/set-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/set-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/password/setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/password/setup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/logout",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/create",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/update-notification-token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/update-notification-token",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/update-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/update-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/reset-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/users/referral-code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/users/referral-code",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/users/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/users/details/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/users/details/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/users/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/restore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/restore",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/login",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/refresh",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/users/admin/session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/users/admin/session",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/logout",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/forgot-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/reset-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/update-profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/update-profile",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /apis/users/admin/update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/change-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/update-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/update-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/users/admin/all-user-lists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/users/admin/all-user-lists",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/users/admin/all-user-lists/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/users/admin/all-user-lists/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/update-status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/update-status",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/restore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/restore",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/admin/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/admin/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/update-profile-picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/update-profile-picture",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/users/remove-profile-picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/users/remove-profile-picture",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth aliases",
+      "item": [
+        {
+          "name": "POST /apis/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/login",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/google-login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/google-login",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/google",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/set-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/set-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/password/setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/password/setup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/logout",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/create",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/update-notification-token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/update-notification-token",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/update-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/update-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/reset-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/auth/referral-code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/auth/referral-code",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/auth/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/auth/details/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/auth/details/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/auth/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/restore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/restore",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/login",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/refresh",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/auth/admin/session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/auth/admin/session",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/logout",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/forgot-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/reset-password",
+            "description": "Public endpoint; no bearer token is sent.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/update-profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/update-profile",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /apis/auth/admin/update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/change-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/update-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/update-password",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/auth/admin/all-user-lists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/auth/admin/all-user-lists",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/auth/admin/all-user-lists/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/auth/admin/all-user-lists/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/update-status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/update-status",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/restore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/restore",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/admin/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/admin/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/update-profile-picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/update-profile-picture",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/auth/remove-profile-picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/auth/remove-profile-picture",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "POST /apis/sessions/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/sessions/logout",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Defaults",
+      "item": [
+        {
+          "name": "POST /apis/default/total-amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/default/total-amount",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feedback",
+      "item": [
+        {
+          "name": "POST /apis/feedbacks/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/feedbacks/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/feedbacks/admin/all-feedback-lists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/feedbacks/admin/all-feedback-lists",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/feedbacks/admin/reply-feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/admin/reply-feedback",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/feedbacks/admin/delete-feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/admin/delete-feedback",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/feedbacks/admin/delete-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/admin/delete-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/feedbacks/admin/delete-by-scope",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/feedbacks/admin/delete-by-scope",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Email",
+      "item": [
+        {
+          "name": "POST /apis/email/sendEmail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/email/sendEmail",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/email/verifyOtp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/email/verifyOtp",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/email/admin/send-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/email/admin/send-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/email/admin/send-verify-email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/email/admin/send-verify-email",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/email/verify-email",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/email/verify-email",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /apis/email/send-verify-email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/email/send-verify-email",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upcoming functions",
+      "item": [
+        {
+          "name": "POST /apis/upcoming-functions/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-functions/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-functions/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-functions/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-functions/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-functions/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-functions/update-status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-functions/update-status",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/upcoming-functions/delete/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/upcoming-functions/delete/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-functions/admin/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-functions/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upcoming function aliases",
+      "item": [
+        {
+          "name": "POST /apis/upcoming-function/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-function/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-function/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-function/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-function/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-function/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-function/update-status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-function/update-status",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/upcoming-function/delete/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/upcoming-function/delete/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/upcoming-function/admin/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/upcoming-function/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "POST /apis/notification/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/notification/unread-count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/notification/unread-count",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/notification/unread-count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/unread-count",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/mark-as-read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/mark-as-read",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/mark-as-unread",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/mark-as-unread",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/mark-all-as-read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/mark-all-as-read",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/notification/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/notification/health",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/send-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/send-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/send",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/notification/admin/all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/notification/admin/all",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/all",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/all",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/notification/admin/user-notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/notification/admin/user-notifications",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/notification/admin/user-notifications/:userId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/notification/admin/user-notifications/{{userId}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/user-notifications",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/user-notifications",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/notification/delete",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/notification/delete/:notificationId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/delete/{{notificationId}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/notification/admin/delete/:notificationId",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/delete/{{notificationId}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/delete-multiple",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/delete-multiple",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/delete-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/delete-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/delete-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/delete-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/notification/admin/delete-by-scope",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/notification/admin/delete-by-scope",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "App alerts",
+      "item": [
+        {
+          "name": "GET /apis/app-alert/active",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/app-alert/active",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/active",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/active",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/action",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/admin/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/admin/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/app-alert/admin/list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/app-alert/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/admin/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/admin/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/admin/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/app-alert/admin/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-alert/admin/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "App config",
+      "item": [
+        {
+          "name": "GET /apis/app-config/public",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/app-config/public",
+            "description": "Public endpoint; no bearer token is sent.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /apis/app-config/admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/app-config/admin",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "PUT /apis/app-config/admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-config/admin",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/app-config/admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/app-config/admin",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "GET /apis/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/dashboard",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "GET /apis/dashboard/detailed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/dashboard/detailed",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "GET /apis/dashboard/analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/dashboard/analytics",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "item": [
+        {
+          "name": "POST /apis/uploads/saveFiles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/uploads/saveFiles",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/uploads/deleteImage",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/uploads/deleteImage",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "POST /apis/transactions/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/create-v2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/create-v2",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/create-v2-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/create-v2-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/detail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/detail",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/stats",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/stats",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/person/:personId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/person/{{personId}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/admin/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/admin/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/admin/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transactions/admin/delete-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transactions/admin/delete-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaction functions",
+      "item": [
+        {
+          "name": "POST /apis/transaction-functions/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/detail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/detail",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/dropdown",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/dropdown",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/transaction-functions/admin/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/transaction-functions/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Moi default functions",
+      "item": [
+        {
+          "name": "POST /apis/moi-default-functions/dropdown",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-default-functions/dropdown",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-default-functions/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-default-functions/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/moi-default-functions/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/moi-default-functions/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/moi-default-functions/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-default-functions/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-default-functions/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-default-functions/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-default-functions/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-default-functions/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Moi default function aliases",
+      "item": [
+        {
+          "name": "POST /apis/moi-defaultfunctions/dropdown",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/dropdown",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-defaultfunctions/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/moi-defaultfunctions/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/moi-defaultfunctions/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-defaultfunctions/update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/moi-defaultfunctions/delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/moi-defaultfunctions/delete",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Persons",
+      "item": [
+        {
+          "name": "POST /apis/persons/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/persons/details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/details",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/persons/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/create",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /apis/persons/update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/persons/admin/all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/persons/admin/all",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/persons/admin/details/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/persons/admin/details/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/persons/admin/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/persons/admin/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "PUT /apis/persons/admin/update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/admin/update",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/persons/admin/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/admin/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/persons/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/persons/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "DELETE /apis/persons/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/persons/{{id}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin maintenance",
+      "item": [
+        {
+          "name": "GET /apis/admin/otps",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/admin/otps",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/admin/audit-logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/admin/audit-logs",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/admin/audit-logs/delete-bulk",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/audit-logs/delete-bulk",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/admin/audit-logs/old-count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/admin/audit-logs/old-count",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/admin/audit-logs/delete-old",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/audit-logs/delete-old",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/admin/otps/cleanup",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/otps/cleanup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/admin/otps/clear",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/otps/clear",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/admin/database/backup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/database/backup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/admin/database/backups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/admin/database/backups",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "GET /apis/admin/database/backups/:filename",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/admin/database/backups/{{filename}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "DELETE /apis/admin/database/backups/:filename",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/admin/database/backups/{{filename}}",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MFA",
+      "item": [
+        {
+          "name": "POST /apis/mfa/setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/mfa/setup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/mfa/verify-setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/mfa/verify-setup",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/mfa/status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/mfa/status",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/mfa/disable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/mfa/disable",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/mfa/regenerate-backup-codes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/mfa/regenerate-backup-codes",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/mfa/verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/mfa/verify",
+            "description": "Public endpoint; no bearer token is sent.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export payments",
+      "item": [
+        {
+          "name": "GET /apis/export-payments/status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/export-payments/status",
+            "description": "Uses the collection bearer token variable {{token}}."
+          }
+        },
+        {
+          "name": "POST /apis/export-payments/submit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/submit",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/export-payments/consume",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/consume",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/export-payments/admin/list",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/export-payments/admin/list",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "POST /apis/export-payments/admin/review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/admin/review",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /apis/export-payments/admin/settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apis/export-payments/admin/settings",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint."
+          }
+        },
+        {
+          "name": "PUT /apis/export-payments/admin/settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/admin/settings",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /apis/export-payments/admin/settings/qr",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/admin/settings/qr",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /apis/export-payments/admin/settings/qr",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/apis/export-payments/admin/settings/qr",
+            "description": "Uses the collection bearer token variable {{token}}.\n\nUse an admin JWT in {{token}} for this endpoint.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

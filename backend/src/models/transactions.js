@@ -156,15 +156,13 @@ const Model = {
 
         const joinSql = `
             FROM transactions t
-            INNER JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
+            LEFT JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
             LEFT JOIN transaction_functions tf
               ON t.transaction_function_id = tf.id
              AND tf.user_id = t.user_id
             LEFT JOIN default_functions df
               ON t.default_function_id = df.id
             ${where}
-              AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
-              AND (t.default_function_id IS NULL OR df.id IS NOT NULL)
         `;
 
         let total = null;
@@ -415,15 +413,13 @@ const Model = {
                     tf.function_name AS user_function_name, tf.function_date, tf.location,
                     df.name AS default_function_name
              FROM transactions t
-             INNER JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
+             LEFT JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
              LEFT JOIN transaction_functions tf
                ON t.transaction_function_id = tf.id
                AND tf.user_id = t.user_id
               LEFT JOIN default_functions df ON t.default_function_id = df.id
              WHERE t.id = ?${ownerClause}
-               AND (t.is_deleted = 0 OR t.is_deleted IS NULL)
-               AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
-               AND (t.default_function_id IS NULL OR df.id IS NOT NULL)`,
+               AND (t.is_deleted = 0 OR t.is_deleted IS NULL)`,
             [
                 toBinaryUUID(transactionId),
                 ...(userId ? [toBinaryUUID(userId)] : []),
