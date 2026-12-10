@@ -68,6 +68,16 @@ npm start
 
 The API server will listen on `http://localhost:3000/apis`.
 
+### Requesting a cPanel LiteSpeed restart
+
+From the backend application directory, run:
+
+```bash
+npm run restart
+```
+
+This updates `tmp/restart.txt` to request a LiteSpeed/Passenger restart. Activation is deferred to Passenger; a successful command only confirms the restart request was written, not that the application has restarted.
+
 ---
 
 ## 🌐 API Endpoints Overview
