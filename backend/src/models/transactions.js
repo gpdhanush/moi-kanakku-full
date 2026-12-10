@@ -3,7 +3,7 @@ const { generateUUID, toBinaryUUID, fromBinaryUUID } = require('../helpers/uuid'
 const { getDbIdMode } = require('../helpers/dbIdMode');
 
 function resolveFunctionName(row) {
-    return row.transaction_function_name || row.user_function_name || row.default_function_name || null;
+    return row.transaction_function_name || row.linked_function_name || row.user_function_name || row.default_function_name || null;
 }
 
 function buildFunctionDetails(row) {
@@ -11,7 +11,7 @@ function buildFunctionDetails(row) {
     if (!name) return null;
 
     const isDefaultFunction = !row.transaction_function_name &&
-        !row.user_function_name && Boolean(row.default_function_name);
+        !row.linked_function_name && !row.user_function_name && Boolean(row.default_function_name);
     return {
         name,
         date: isDefaultFunction ? null : row.function_date,
@@ -102,8 +102,7 @@ const Model = {
         }
 
         if (transactionFunctionId) {
-            where += ` AND t.transaction_function_id = ?
-                AND (tf.id IS NULL OR t.transaction_function_name = tf.function_name)`;
+            where += ` AND t.transaction_function_id = ?`;
             params.push(toBinaryUUID(transactionFunctionId));
         }
 
@@ -140,8 +139,6 @@ const Model = {
             FROM transactions t
             LEFT JOIN persons p ON t.person_id = p.id
             LEFT JOIN transaction_functions tf ON t.transaction_function_id = tf.id
-                AND tf.user_id = t.user_id
-                AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
             LEFT JOIN default_functions df ON t.transaction_function_id = df.id AND df.is_deleted = 0
             ${where}
         `;
@@ -158,9 +155,11 @@ const Model = {
         let query = `
                  SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.transaction_function_name,
                      t.transaction_date, t.type, t.amount, t.item_name, t.notes, t.is_custom, t.custom_function,
-                     t.created_at, t.updated_at,
+                     t.created_at, t.updated_at, t.is_deleted,
+                     p.user_id AS person_owner_id,
                      p.first_name, p.last_name, p.mobile, p.city, p.occupation,
-                     tf.function_name AS user_function_name, tf.function_date, tf.location,
+                     tf.user_id AS function_owner_id,
+                     tf.function_name AS linked_function_name, tf.function_date, tf.location,
                      df.name AS default_function_name
             ${joinSql}
             ORDER BY t.transaction_date DESC, t.id DESC
@@ -180,8 +179,13 @@ const Model = {
             return {
                 id: fromBinaryUUID(r.id),
                 userId: fromBinaryUUID(r.user_id),
+                transactionOwnerId: r.user_id ? fromBinaryUUID(r.user_id) : null,
                 personId: fromBinaryUUID(r.person_id),
+                personOwnerId: r.person_owner_id ? fromBinaryUUID(r.person_owner_id) : null,
                 transactionFunctionId: r.transaction_function_id ? fromBinaryUUID(r.transaction_function_id) : null,
+                functionOwnerId: r.function_owner_id ? fromBinaryUUID(r.function_owner_id) : null,
+                linkedFunctionName: r.linked_function_name || null,
+                savedFunctionName: r.transaction_function_name || null,
                 transactionFunctionName: functionName,
                 transactionDate: r.transaction_date,
                 type: r.type,
@@ -190,6 +194,7 @@ const Model = {
                 notes: r.notes,
                 isCustom: r.is_custom === 1,
                 customFunction: r.custom_function,
+                isDeleted: r.is_deleted === 1,
                 person: {
                     firstName: r.first_name,
                     lastName: r.last_name,
