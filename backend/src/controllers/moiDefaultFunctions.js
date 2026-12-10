@@ -217,11 +217,13 @@ exports.controller = {
         id: f.id,
         name: f.name,
         date: null,
+        source: 'default',
       }));
       const txList = txFunctions.map((f) => ({
         id: f.id,
         name: f.functionName,
         date: f.functionDate,
+        source: 'personal',
       }));
 
       const combinedList = [...defaultList, ...txList];

@@ -16,22 +16,33 @@ function clearTransactionCaches(userId) {
     cache.del('dashboard:detailed');
 }
 
-async function resolveTransactionFunction(transactionFunctionId, userId, transactionFunctionName) {
-    let func = await DefaultModel.readById(transactionFunctionId);
-    if (func) {
-        return { id: transactionFunctionId, name: func.name };
+async function resolveTransactionFunction({
+    functionSource,
+    transactionFunctionId,
+    defaultFunctionId,
+    userId,
+}) {
+    if (functionSource === 'default' && defaultFunctionId && !transactionFunctionId) {
+        const func = await DefaultModel.readById(defaultFunctionId);
+        if (!func) return { error: 'This event was not found.' };
+        return { defaultFunctionId, name: func.name, functionSource };
     }
 
-    func = await FunctionModel.readById(transactionFunctionId);
-    const funcUserId = func && (func.user_id || func.userId);
-    if (!func || funcUserId !== userId) {
-        return { error: 'This event was not found or does not belong to you.' };
+    if (functionSource === 'personal' && transactionFunctionId && !defaultFunctionId) {
+        const func = await FunctionModel.readByIdForUser(transactionFunctionId, userId);
+        if (!func) return { error: 'This event was not found or does not belong to you.' };
+        return {
+            transactionFunctionId,
+            name: func.functionName,
+            functionSource,
+        };
     }
 
-    return {
-        id: transactionFunctionId,
-        name: func.functionName || transactionFunctionName || null,
-    };
+    if (!functionSource && !transactionFunctionId && !defaultFunctionId) {
+        return { transactionFunctionId: null, defaultFunctionId: null, name: null, functionSource: null };
+    }
+
+    return { error: 'A valid function source and matching function ID are required.' };
 }
 
 exports.controller = {
@@ -44,10 +55,10 @@ exports.controller = {
     create: async (req, res) => {
         try {
             const {
-                userId,
                 personId,
                 transactionFunctionId,
-                transactionFunctionName,
+                defaultFunctionId,
+                functionSource,
                 transactionDate,
                 type,
                 itemType,
@@ -55,6 +66,7 @@ exports.controller = {
                 itemName,
                 notes
             } = req.body;
+            const userId = req.authenticatedUserId;
 
             // Validate required fields
             if (!userId || !personId || !transactionDate || !type || !itemType) {
@@ -64,7 +76,7 @@ exports.controller = {
                 });
             }
 
-            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId });
+            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId, defaultFunctionId });
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Validate type
@@ -109,54 +121,44 @@ exports.controller = {
             }
 
             // Verify person exists and belongs to user
-            const person = await PersonModel.readById(personId);
-            const personUserId = person.user_id || person.userId;
-            if (!person || personUserId !== userId) {
+            const person = await PersonModel.readByIdForUser(personId, userId);
+            if (!person) {
                 return res.status(404).json({
                     responseType: "F",
                     responseValue: { message: "This person was not found or does not belong to you." }
                 });
             }
 
-            // For INVEST transactions, transactionFunctionId is required
-            if (type === 'INVEST') {
-                if (!transactionFunctionId) {
-                    return res.status(400).json({
-                        responseType: "F",
-                        responseValue: { message: "transactionFunctionId is required for INVEST type." }
-                    });
-                }
+            if (type === 'INVEST' && !transactionFunctionId && !defaultFunctionId) {
+                return res.status(400).json({
+                    responseType: "F",
+                    responseValue: { message: "A function is required for INVEST type." }
+                });
+            }
 
-                const resolved = await resolveTransactionFunction(
+            let resolvedFunctionName = null;
+            if (transactionFunctionId || defaultFunctionId || functionSource) {
+                const resolved = await resolveTransactionFunction({
+                    functionSource,
                     transactionFunctionId,
+                    defaultFunctionId,
                     userId,
-                    transactionFunctionName
-                );
+                });
                 if (resolved.error) {
                     return res.status(404).json({
                         responseType: "F",
                         responseValue: { message: resolved.error }
                     });
                 }
-            } else if (transactionFunctionId) {
-                const resolved = await resolveTransactionFunction(
-                    transactionFunctionId,
-                    userId,
-                    transactionFunctionName
-                );
-                if (resolved.error) {
-                    return res.status(404).json({
-                        responseType: "F",
-                        responseValue: { message: resolved.error }
-                    });
-                }
+                resolvedFunctionName = resolved.name;
             }
 
             const payload = {
                 userId,
                 personId,
                 transactionFunctionId: transactionFunctionId || null,
-                transactionFunctionName: transactionFunctionName || null,
+                defaultFunctionId: defaultFunctionId || null,
+                transactionFunctionName: resolvedFunctionName,
                 transactionDate,
                 type,
                 itemType,
@@ -207,7 +209,6 @@ exports.controller = {
     createV2: async (req, res) => {
         try {
             const {
-                userId,
                 personId,
                 firstName,
                 secondName,
@@ -222,9 +223,11 @@ exports.controller = {
                 isCustom,
                 is_custom,
                 transactionFunctionId,
-                transactionFunctionName,
+                defaultFunctionId,
+                functionSource,
                 customFunction
             } = req.body;
+            const userId = req.authenticatedUserId;
 
             // Normalize is_custom parameter (accept both camelCase and snake_case)
             const finalIsCustom = isCustom !== undefined ? isCustom : (is_custom !== undefined ? is_custom : false);
@@ -237,7 +240,7 @@ exports.controller = {
                 });
             }
 
-            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId });
+            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId, defaultFunctionId });
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Validate type
@@ -245,6 +248,13 @@ exports.controller = {
                 return res.status(400).json({
                     responseType: "F",
                     responseValue: { message: "Type must be INVEST or RETURN." }
+                });
+            }
+
+            if (type === 'INVEST' && !transactionFunctionId && !defaultFunctionId) {
+                return res.status(400).json({
+                    responseType: "F",
+                    responseValue: { message: "A function is required for INVEST type." }
                 });
             }
 
@@ -280,9 +290,8 @@ exports.controller = {
                 }
             } else if (personId) {
                 // Scenario B: Use provided personId
-                const person = await PersonModel.readById(personId);
-                const personUserId = person.user_id || person.userId;
-                if (!person || personUserId !== userId) {
+                const person = await PersonModel.readByIdForUser(personId, userId);
+                if (!person) {
                     return res.status(404).json({
                         responseType: "F",
                         responseValue: { message: "Person not found or does not belong to user." }
@@ -299,21 +308,24 @@ exports.controller = {
             // Validate function (optional but if provided, must be valid)
             // Can be either a default function or a user's transaction function
             let finalFunctionId = null;
-            let finalFunctionName = transactionFunctionName || null;
-            
-            if (transactionFunctionId) {
-                const resolved = await resolveTransactionFunction(
+            let finalDefaultFunctionId = null;
+            let finalFunctionName = null;
+
+            if (transactionFunctionId || defaultFunctionId || functionSource) {
+                const resolved = await resolveTransactionFunction({
+                    functionSource,
                     transactionFunctionId,
+                    defaultFunctionId,
                     userId,
-                    transactionFunctionName
-                );
+                });
                 if (resolved.error) {
                     return res.status(404).json({
                         responseType: "F",
                         responseValue: { message: resolved.error }
                     });
                 }
-                finalFunctionId = resolved.id;
+                finalFunctionId = resolved.transactionFunctionId || null;
+                finalDefaultFunctionId = resolved.defaultFunctionId || null;
                 finalFunctionName = resolved.name;
             }
 
@@ -321,6 +333,7 @@ exports.controller = {
                 userId,
                 personId: finalPersonId,
                 transactionFunctionId: finalFunctionId,
+                defaultFunctionId: finalDefaultFunctionId,
                 transactionFunctionName: finalFunctionName,
                 transactionDate,
                 type,
@@ -334,7 +347,7 @@ exports.controller = {
             const result = await Model.create(payload);
 
             // Fetch full transaction details to return
-            const transaction = await Model.readById(result.insertId);
+            const transaction = await Model.readById(result.insertId, userId);
 
             recordAuditLog({
                 userId,
@@ -374,6 +387,7 @@ exports.controller = {
     createV2Bulk: async (req, res) => {
         try {
             const { transactions } = req.body;
+            const authenticatedUserId = req.authenticatedUserId;
 
             if (!Array.isArray(transactions) || transactions.length === 0) {
                 return res.status(400).json({
@@ -394,7 +408,6 @@ exports.controller = {
                 const transactionData = transactions[i];
                 try {
                     const {
-                        userId,
                         personId,
                         firstName,
                         secondName,
@@ -409,9 +422,11 @@ exports.controller = {
                         isCustom,
                         is_custom,
                         transactionFunctionId,
-                        transactionFunctionName,
+                        defaultFunctionId,
+                        functionSource,
                         customFunction
                     } = transactionData;
+                    const userId = authenticatedUserId;
 
                     // Normalize is_custom parameter (accept both camelCase and snake_case)
                     const finalIsCustom = isCustom !== undefined ? isCustom : (is_custom !== undefined ? is_custom : false);
@@ -422,7 +437,12 @@ exports.controller = {
                         continue;
                     }
 
-                    const rowIdCheck = validateUuidFields({ userId, personId, transactionFunctionId });
+                    const rowIdCheck = validateUuidFields({
+                        userId,
+                        personId,
+                        transactionFunctionId,
+                        defaultFunctionId,
+                    });
                     if (!rowIdCheck.ok) {
                         errors.push({ index: i, error: rowIdCheck.message });
                         continue;
@@ -431,6 +451,11 @@ exports.controller = {
                     // Validate type
                     if (!['INVEST', 'RETURN'].includes(type)) {
                         errors.push({ index: i, error: "Type must be INVEST or RETURN." });
+                        continue;
+                    }
+
+                    if (type === 'INVEST' && !transactionFunctionId && !defaultFunctionId) {
+                        errors.push({ index: i, error: "A function is required for INVEST type." });
                         continue;
                     }
 
@@ -486,11 +511,10 @@ exports.controller = {
                         // Scenario B: Use provided personId
                         let person = personCache.get(personId);
                         if (person === undefined) {
-                            person = await PersonModel.readById(personId);
+                            person = await PersonModel.readByIdForUser(personId, userId);
                             personCache.set(personId, person || null);
                         }
-                        const personUserId = person && (person.user_id || person.userId);
-                        if (!person || personUserId !== userId) {
+                        if (!person) {
                             errors.push({ index: i, error: "Person not found or does not belong to user." });
                             continue;
                         }
@@ -503,24 +527,27 @@ exports.controller = {
 
                     // Validate function (optional but if provided, must be valid)
                     let finalFunctionId = null;
-                    let finalFunctionName = transactionFunctionName || null;
+                    let finalDefaultFunctionId = null;
+                    let finalFunctionName = null;
 
-                    if (transactionFunctionId) {
-                        const funcKey = `${transactionFunctionId}:${userId}:${transactionFunctionName || ''}`;
+                    if (transactionFunctionId || defaultFunctionId || functionSource) {
+                        const funcKey = `${functionSource}:${transactionFunctionId || ''}:${defaultFunctionId || ''}:${userId}`;
                         let resolved = functionCache.get(funcKey);
                         if (!resolved) {
-                            resolved = await resolveTransactionFunction(
+                            resolved = await resolveTransactionFunction({
+                                functionSource,
                                 transactionFunctionId,
+                                defaultFunctionId,
                                 userId,
-                                transactionFunctionName
-                            );
+                            });
                             functionCache.set(funcKey, resolved);
                         }
                         if (resolved.error) {
                             errors.push({ index: i, error: resolved.error });
                             continue;
                         }
-                        finalFunctionId = resolved.id;
+                        finalFunctionId = resolved.transactionFunctionId || null;
+                        finalDefaultFunctionId = resolved.defaultFunctionId || null;
                         finalFunctionName = resolved.name;
                     }
 
@@ -528,6 +555,7 @@ exports.controller = {
                         userId,
                         personId: finalPersonId,
                         transactionFunctionId: finalFunctionId,
+                        defaultFunctionId: finalDefaultFunctionId,
                         transactionFunctionName: finalFunctionName,
                         transactionDate,
                         type,
@@ -547,6 +575,8 @@ exports.controller = {
                         userId,
                         personId: finalPersonId,
                         transactionFunctionId: finalFunctionId,
+                        defaultFunctionId: finalDefaultFunctionId,
+                        functionSource,
                         transactionFunctionName: finalFunctionName,
                         transactionDate,
                         type,
@@ -619,9 +649,10 @@ exports.controller = {
     list: async (req, res) => {
         try {
             const {
-                userId,
                 personId,
                 transactionFunctionId,
+                defaultFunctionId,
+                functionSource,
                 type,
                 startDate,
                 endDate,
@@ -629,6 +660,7 @@ exports.controller = {
                 page,
                 limit,
             } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!userId) {
                 return res.status(400).json({
@@ -637,7 +669,7 @@ exports.controller = {
                 });
             }
 
-            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId });
+            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId, defaultFunctionId });
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify user exists
@@ -656,6 +688,8 @@ exports.controller = {
             const filters = {
                 personId: personId || null,
                 transactionFunctionId: transactionFunctionId || null,
+                defaultFunctionId: defaultFunctionId || null,
+                functionSource: functionSource || null,
                 type: type || null,
                 startDate: startDate || null,
                 endDate: endDate || null,
@@ -702,7 +736,7 @@ exports.controller = {
             const idCheck = validateUuid(transactionId, 'transactionId');
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
-            const transaction = await Model.readById(transactionId);
+            const transaction = await Model.readById(transactionId, req.authenticatedUserId);
 
             if (!transaction) {
                 return res.status(404).json({
@@ -730,9 +764,10 @@ exports.controller = {
      */
     update: async (req, res) => {
         try {
-            const { userId, transactionId, firstName, secondName, business, city, mobile, 
+            const { transactionId, firstName, secondName, business, city, mobile, 
                     transactionDate, type, amount, itemName, notes, isCustom, is_custom, customFunction,
-                    transactionFunctionId, transactionFunctionName } = req.body;
+                    transactionFunctionId, defaultFunctionId, functionSource } = req.body;
+            const userId = req.authenticatedUserId;
 
             // Normalize is_custom parameter (accept both camelCase and snake_case)
             const finalIsCustom = isCustom !== undefined ? isCustom : (is_custom !== undefined ? is_custom : 0);
@@ -745,11 +780,11 @@ exports.controller = {
                 });
             }
 
-            const idCheck = validateUuidFields({ userId, transactionId, transactionFunctionId });
+            const idCheck = validateUuidFields({ userId, transactionId, transactionFunctionId, defaultFunctionId });
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify transaction exists
-            const transaction = await Model.readById(transactionId);
+            const transaction = await Model.readById(transactionId, userId);
             if (!transaction) {
                 return res.status(404).json({
                     responseType: "F",
@@ -765,10 +800,17 @@ exports.controller = {
                 });
             }
 
+            if (type === 'INVEST' && !transactionFunctionId && !defaultFunctionId) {
+                return res.status(400).json({
+                    responseType: "F",
+                    responseValue: { message: "A function is required for INVEST type." }
+                });
+            }
+
             // Update person info if provided (optional)
             if (firstName && userId) {
-                const personToUpdate = await PersonModel.readById(transaction.personId);
-                if (personToUpdate && personToUpdate.userId === userId) {
+                const personToUpdate = await PersonModel.readByIdForUser(transaction.personId, userId);
+                if (personToUpdate) {
                     const personPayload = {
                         id: transaction.personId,
                         firstName,
@@ -777,26 +819,29 @@ exports.controller = {
                         city: city || null,
                         mobile: mobile || null
                     };
-                    await PersonModel.update(personPayload);
+                    await PersonModel.update(personPayload, userId);
                 }
             }
 
             // Determine final function id/name similar to createV2
             let finalFunctionId = null;
-            let finalFunctionName = transactionFunctionName || null;
-            if (transactionFunctionId) {
-                const resolved = await resolveTransactionFunction(
+            let finalDefaultFunctionId = null;
+            let finalFunctionName = null;
+            if (transactionFunctionId || defaultFunctionId || functionSource) {
+                const resolved = await resolveTransactionFunction({
+                    functionSource,
                     transactionFunctionId,
-                    userId || transaction.userId,
-                    transactionFunctionName
-                );
+                    defaultFunctionId,
+                    userId,
+                });
                 if (resolved.error) {
                     return res.status(404).json({
                         responseType: "F",
                         responseValue: { message: resolved.error }
                     });
                 }
-                finalFunctionId = resolved.id;
+                finalFunctionId = resolved.transactionFunctionId || null;
+                finalDefaultFunctionId = resolved.defaultFunctionId || null;
                 finalFunctionName = resolved.name;
             }
 
@@ -807,16 +852,17 @@ exports.controller = {
                 itemName: itemName || null,
                 notes: notes || null,
                 transactionFunctionId: finalFunctionId,
+                defaultFunctionId: finalDefaultFunctionId,
                 transactionFunctionName: finalFunctionName,
                 isCustom: finalIsCustom ? 1 : 0,
                 customFunction: customFunction || null
             };
 
-            const success = await Model.update(transactionId, payload);
+            const success = await Model.update(transactionId, userId, payload);
 
             if (success) {
                 // Fetch full transaction details to return
-                const updatedTransaction = await Model.readById(transactionId);
+                const updatedTransaction = await Model.readById(transactionId, userId);
                 recordAuditLog({
                     userId: transaction.user_id || transaction.userId || req.user?.userId,
                     action: 'TRANSACTION_UPDATE',
@@ -867,7 +913,8 @@ exports.controller = {
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify transaction exists
-            const transaction = await Model.readById(transactionId);
+            const userId = req.authenticatedUserId;
+            const transaction = await Model.readById(transactionId, userId);
             if (!transaction) {
                 return res.status(404).json({
                     responseType: "F",
@@ -875,7 +922,7 @@ exports.controller = {
                 });
             }
 
-            const success = await Model.delete(transactionId);
+            const success = await Model.delete(transactionId, userId);
 
             if (success) {
                 recordAuditLog({
@@ -911,7 +958,8 @@ exports.controller = {
      */
     getStats: async (req, res) => {
         try {
-            const { userId, personId, transactionFunctionId, startDate, endDate } = req.body;
+            const { personId, transactionFunctionId, defaultFunctionId, functionSource, startDate, endDate } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!userId) {
                 return res.status(400).json({
@@ -920,7 +968,7 @@ exports.controller = {
                 });
             }
 
-            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId });
+            const idCheck = validateUuidFields({ userId, personId, transactionFunctionId, defaultFunctionId });
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify user exists
@@ -935,6 +983,8 @@ exports.controller = {
             const filters = {
                 personId: personId || null,
                 transactionFunctionId: transactionFunctionId || null,
+                defaultFunctionId: defaultFunctionId || null,
+                functionSource: functionSource || null,
                 startDate: startDate || null,
                 endDate: endDate || null
             };
@@ -960,7 +1010,8 @@ exports.controller = {
      */
     getByPerson: async (req, res) => {
         try {
-            const { userId, limit = 50, offset = 0 } = req.body;
+            const { limit = 50, offset = 0 } = req.body;
+            const userId = req.authenticatedUserId;
             const personId = req.params.personId || req.body.personId;
 
             if (!userId || !personId) {
@@ -983,9 +1034,8 @@ exports.controller = {
             }
 
             // Verify person exists and belongs to user
-            const person = await PersonModel.readById(personId);
-            const personUserId = person.user_id || person.userId;
-            if (!person || personUserId !== userId) {
+            const person = await PersonModel.readByIdForUser(personId, userId);
+            if (!person) {
                 return res.status(404).json({
                     responseType: "F",
                     responseValue: { message: "Requested person not found!" }

@@ -1,20 +1,21 @@
 const express = require('express');
 const { controller } = require('../controllers/moiPersons');
 const { authenticateToken, authenticateAdminToken } = require('../middlewares/auth');
+const { bindAuthenticatedUser } = require('../middlewares/authenticatedUser');
 
 const router = express.Router();
 
 // Get list of persons with optional search
-router.post('/list', authenticateToken, controller.list);
+router.post('/list', authenticateToken, bindAuthenticatedUser, controller.list);
 
 // Get person details for current user (for header)
-router.post('/details', authenticateToken, controller.getPersonDetails);
+router.post('/details', authenticateToken, bindAuthenticatedUser, controller.getPersonDetails);
 
 // Create new person
-router.post('/create', authenticateToken, controller.create);
+router.post('/create', authenticateToken, bindAuthenticatedUser, controller.create);
 
 // Update person
-router.put('/update', authenticateToken, controller.update);
+router.put('/update', authenticateToken, bindAuthenticatedUser, controller.update);
 
 // ADMIN ROUTES
 // Get all persons (admin)
@@ -32,9 +33,9 @@ router.put('/admin/update', authenticateAdminToken, controller.adminUpdate);
 router.delete('/admin/:id', authenticateAdminToken, controller.adminDelete);
 
 // Get single person by ID
-router.get('/:id', authenticateToken, controller.getById);
+router.get('/:id', authenticateToken, bindAuthenticatedUser, controller.getById);
 
 // Delete person
-router.delete('/:id', authenticateToken, controller.delete);
+router.delete('/:id', authenticateToken, bindAuthenticatedUser, controller.delete);
 
 module.exports = router;

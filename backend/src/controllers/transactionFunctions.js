@@ -145,11 +145,10 @@ exports.controller = {
             const txFuncs = await Model.readAll(userId, { limit: 500, offset: 0 });
             const defaultFuncs = await DefaultModel.readAll();
 
-            const txList = txFuncs.map(f => ({ id: f.id, name: f.functionName }));
-            const defList = defaultFuncs.map(f => ({ id: f.id, name: f.name }));
+            const txList = txFuncs.map(f => ({ id: f.id, name: f.functionName, source: 'personal' }));
+            const defList = defaultFuncs.map(f => ({ id: f.id, name: f.name, source: 'default' }));
 
-            // always include an "Others" option for the frontend to show a free‑text box
-            defList.push({ id: 'others', name: 'Others' });
+            defList.push({ id: null, name: 'Others', source: 'custom' });
 
             return res.status(200).json({
                 responseType: "S",
@@ -168,6 +167,7 @@ exports.controller = {
     detail: async (req, res) => {
         try {
             const { functionId } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!functionId) {
                 return res.status(400).json({
@@ -179,7 +179,7 @@ exports.controller = {
             const idCheck = validateUuid(functionId, 'functionId');
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
-            const func = await Model.getFunctionWithStats(functionId);
+            const func = await Model.getFunctionWithStats(functionId, userId);
 
             if (!func) {
                 return res.status(404).json({
@@ -208,6 +208,7 @@ exports.controller = {
     update: async (req, res) => {
         try {
             const { functionId, functionName, functionDate, location, notes, imageUrl } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!functionId || !functionName) {
                 return res.status(400).json({
@@ -220,7 +221,7 @@ exports.controller = {
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify function exists
-            const func = await Model.readById(functionId);
+            const func = await Model.readByIdForUser(functionId, userId);
             if (!func) {
                 return res.status(404).json({
                     responseType: "F",
@@ -236,7 +237,7 @@ exports.controller = {
                 imageUrl: imageUrl || null
             };
 
-            const success = await Model.update(functionId, payload);
+            const success = await Model.update(functionId, payload, userId);
 
             if (success) {
                 recordAuditLog({
@@ -273,6 +274,7 @@ exports.controller = {
     delete: async (req, res) => {
         try {
             const { functionId } = req.body;
+            const userId = req.authenticatedUserId;
 
             if (!functionId) {
                 return res.status(400).json({
@@ -285,7 +287,7 @@ exports.controller = {
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             // Verify function exists
-            const func = await Model.readById(functionId);
+            const func = await Model.readByIdForUser(functionId, userId);
             if (!func) {
                 return res.status(404).json({
                     responseType: "F",
@@ -293,7 +295,7 @@ exports.controller = {
                 });
             }
 
-            const success = await Model.delete(functionId);
+            const success = await Model.delete(functionId, userId);
 
             if (success) {
                 recordAuditLog({

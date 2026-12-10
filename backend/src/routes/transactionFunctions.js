@@ -1,6 +1,7 @@
 const express = require('express');
 const { controller } = require('../controllers/transactionFunctions');
 const { authenticateToken, authenticateAdminToken } = require('../middlewares/auth');
+const { bindAuthenticatedUser } = require('../middlewares/authenticatedUser');
 
 const router = express.Router();
 
@@ -12,27 +13,27 @@ const router = express.Router();
 
 // Create a new transaction function
 // Body: { userId, functionName, functionDate?, location?, notes?, imageUrl? }
-router.post('/create', authenticateToken, controller.create);
+router.post('/create', authenticateToken, bindAuthenticatedUser, controller.create);
 
 // Get all transaction functions
 // Body: { userId, startDate?, endDate?, limit, offset }
-router.post('/list', authenticateToken, controller.list);
+router.post('/list', authenticateToken, bindAuthenticatedUser, controller.list);
 
 // Get function details with transaction statistics
 // Body: { functionId }
-router.post('/detail', authenticateToken, controller.detail);
+router.post('/detail', authenticateToken, bindAuthenticatedUser, controller.detail);
 
 // load id/name dropdown lists
 // Body: { userId }
-router.post('/dropdown', authenticateToken, controller.dropdown);
+router.post('/dropdown', authenticateToken, bindAuthenticatedUser, controller.dropdown);
 
 // Update transaction function
 // Body: { functionId, functionName, functionDate?, location?, notes?, imageUrl? }
-router.post('/update', authenticateToken, controller.update);
+router.post('/update', authenticateToken, bindAuthenticatedUser, controller.update);
 
 // Delete transaction function (soft delete)
 // Body: { functionId }
-router.post('/delete', authenticateToken, controller.delete);
+router.post('/delete', authenticateToken, bindAuthenticatedUser, controller.delete);
 
 
 // ADMIN ROUTES

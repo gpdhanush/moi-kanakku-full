@@ -1,6 +1,7 @@
 const express = require('express');
 const { controller } = require('../controllers/moiDefaultFunctions');
-const { authenticateToken } = require('../middlewares/auth');
+const { authenticateToken, authenticateAdminToken } = require('../middlewares/auth');
+const { bindAuthenticatedUser } = require('../middlewares/authenticatedUser');
 
 const router = express.Router();
 
@@ -10,16 +11,16 @@ const router = express.Router();
  */
 
 // dropdown: return global defaults + user's transaction functions
-router.post('/dropdown', authenticateToken, controller.dropdown);
+router.post('/dropdown', authenticateToken, bindAuthenticatedUser, controller.dropdown);
 // list all global defaults
 router.post('/list', authenticateToken, controller.list);
 // get one by id
 router.get('/:id', authenticateToken, controller.getById);
 // create new default function
-router.post('/create', authenticateToken, controller.create);
+router.post('/create', authenticateAdminToken, controller.create);
 // update default function
-router.post('/update', authenticateToken, controller.update);
+router.post('/update', authenticateAdminToken, controller.update);
 // soft delete
-router.post('/delete', authenticateToken, controller.delete);
+router.post('/delete', authenticateAdminToken, controller.delete);
 
 module.exports = router;

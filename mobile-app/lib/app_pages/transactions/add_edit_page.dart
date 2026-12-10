@@ -46,6 +46,9 @@ class _AddEditPageState extends State<AddEditPage> {
   String selectedFunction = '';
   String? selectedPersonId;
   String? selectedFunctionId;
+  String? defaultFunctionId;
+  String? selectedFunctionSource;
+  String? selectedFunctionValue;
   String? transactionId;
   bool isCustomFunction = false;
 
@@ -128,6 +131,8 @@ class _AddEditPageState extends State<AddEditPage> {
       'is_custom': isCustom,
       'customFunction': isCustom ? customFunctionCtrl.text.trim() : null,
       'transactionFunctionId': selectedFunctionId,
+      'defaultFunctionId': defaultFunctionId,
+      'functionSource': selectedFunctionSource,
       'transactionFunctionName': selectedFunction,
     };
 
@@ -226,7 +231,7 @@ class _AddEditPageState extends State<AddEditPage> {
         });
 
         if (!hasCustom) {
-          loaded.add({'id': null, 'name': 'மற்றவை'});
+          loaded.add({'id': null, 'name': 'மற்றவை', 'source': 'custom'});
         }
 
         setState(() {
@@ -446,7 +451,7 @@ class _AddEditPageState extends State<AddEditPage> {
   Widget _buildFunctionDropdown(LanguageProvider languageProvider) {
     return CustomDropdown(
       key: const ValueKey('function_dropdown'),
-      initialSelection: selectedFunction.isNotEmpty ? selectedFunction : null,
+      initialSelection: selectedFunctionValue,
       title: languageProvider.tr('transactions.functionName'),
       required: true,
       search: false,
@@ -456,39 +461,46 @@ class _AddEditPageState extends State<AddEditPage> {
       prefixIcon: HugeIcons.strokeRoundedWedding,
       notFoundText: languageProvider.tr('transactions.functionNotFound'),
       dropdownMenuEntries: functionsMaster
-          .map((e) => e is Map ? e['name']?.toString() ?? '' : '')
-          .where((name) => name.isNotEmpty)
-          .toList()
-          .map<DropdownMenuEntry<String>>((value) {
+          .whereType<Map<String, dynamic>>()
+          .where((option) => (option['name']?.toString() ?? '').isNotEmpty)
+          .map<DropdownMenuEntry<String>>((option) {
+            final source = option['source']?.toString() ?? '';
+            final id = option['id']?.toString() ?? '';
             return DropdownMenuEntry<String>(
-              value: value,
-              label: value.toUpperCase(),
+              value: '$source:$id',
+              label: option['name'].toString().toUpperCase(),
             );
           })
           .toList(),
       onSelected: (value) {
         FocusScope.of(context).unfocus();
-        final selectedValue = (value?.toString().trim().isNotEmpty ?? false)
-            ? value.toString().trim()
-            : functionDropdownCtrl.text.trim();
-        final select = functionsMaster.where((element) {
-          if (element is! Map) return false;
-          final name = element['name']?.toString().trim() ?? '';
-          return name.toLowerCase() == selectedValue.toLowerCase();
-        }).toList();
+        final selectedValue = value?.toString().trim() ?? '';
+        Map<String, dynamic>? select;
+        for (final option in functionsMaster.whereType<Map<String, dynamic>>()) {
+          final source = option['source']?.toString() ?? '';
+          final id = option['id']?.toString() ?? '';
+          if ('$source:$id' == selectedValue) {
+            select = option;
+            break;
+          }
+        }
+        if (select == null) return;
+        final source = select['source']?.toString();
+        final id = select['id']?.toString();
         setState(() {
-          selectedFunction = selectedValue;
-          selectedFunctionId = select.isNotEmpty
-              ? select[0]['id']?.toString()
-              : null;
+          selectedFunction = select?['name']?.toString().trim() ?? '';
+          selectedFunctionValue = selectedValue;
+          selectedFunctionSource = source == 'custom' ? null : source;
+          selectedFunctionId = source == 'personal' ? id : null;
+          defaultFunctionId = source == 'default' ? id : null;
           isCustomFunction = _isCustomOption(selectedFunction);
           if (!isCustomFunction) {
             customFunctionCtrl.clear();
           }
 
-          if (select.isNotEmpty && select[0]['date'] != null) {
+          if (select['date'] != null) {
             try {
-              final dateString = select[0]['date'].toString();
+              final dateString = select['date'].toString();
               final parsedDate = DateTime.parse(dateString).toLocal();
               dateCtrl.text = AppDatePicker.formatForDisplay(parsedDate);
             } catch (_) {}

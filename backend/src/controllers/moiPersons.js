@@ -190,7 +190,7 @@ exports.controller = {
         });
       }
 
-      const existing = await Model.readById(id);
+      const existing = await Model.readByIdForUser(id, userId);
       if (!existing) {
         return res.status(404).json({
           responseType: "F",
@@ -220,7 +220,7 @@ exports.controller = {
         mobile,
       };
 
-      const result = await Model.update(data);
+      const result = await Model.update(data, userId);
       if (result) {
         recordAuditLog({
           userId,
@@ -264,7 +264,8 @@ exports.controller = {
       const idCheck = validateUuid(id, "id");
       if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
-      const existing = await Model.readById(id);
+      const userId = req.authenticatedUserId;
+      const existing = await Model.readByIdForUser(id, userId);
 
       if (!existing) {
         return res.status(404).json({
@@ -273,7 +274,7 @@ exports.controller = {
         });
       }
 
-      const result = await Model.delete(id);
+      const result = await Model.delete(id, userId);
       if (result && result.affectedRows > 0) {
         recordAuditLog({
           userId: existing.mp_um_id || existing.user_id || existing.userId || req.user?.userId,
@@ -315,7 +316,7 @@ exports.controller = {
       const idCheck = validateUuid(id, "id");
       if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
-      const person = await Model.readById(id);
+      const person = await Model.readByIdForUser(id, req.authenticatedUserId);
 
       if (!person) {
         return res.status(404).json({

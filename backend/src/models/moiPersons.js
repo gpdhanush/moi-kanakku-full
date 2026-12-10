@@ -119,6 +119,15 @@ const Model = {
     return mapPersonRow(rows[0]);
   },
 
+  async readByIdForUser(id, userId) {
+    const [rows] = await db.query(
+      `SELECT * FROM ${table} WHERE id = ? AND user_id = ?`,
+      [toBinaryUUID(id), toBinaryUUID(userId)],
+    );
+    if (!rows[0]) return null;
+    return mapPersonRow(rows[0]);
+  },
+
   async readByIdForAdmin(id) {
     const [rows] = await db.query(
       `SELECT p.*, u.full_name AS user_full_name, u.email AS user_email, u.mobile AS user_mobile
@@ -191,12 +200,13 @@ const Model = {
     return mapPersonRow(rows[0]);
   },
 
-  async update(data) {
+  async update(data, userId = null) {
+    const ownerClause = userId ? ' AND user_id = ?' : '';
     const [result] = await db.query(
       `UPDATE ${table} 
             SET first_name = ?, last_name = ?, 
                 occupation = ?, city = ?, mobile = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?`,
+            WHERE id = ?${ownerClause}`,
       [
         data.firstName,
         data.lastName || data.secondName || null,
@@ -204,16 +214,22 @@ const Model = {
         data.city || null,
         data.mobile || null,
         toBinaryUUID(data.id),
+        ...(userId ? [toBinaryUUID(userId)] : []),
       ],
     );
     return result;
   },
 
-  async delete(id) {
+  async delete(id, userId = null) {
     // Hard delete (persons table doesn't have is_deleted column)
-    const [result] = await db.query(`DELETE FROM ${table} WHERE id = ?`, [
-      toBinaryUUID(id),
-    ]);
+    const ownerClause = userId ? ' AND user_id = ?' : '';
+    const [result] = await db.query(
+      `DELETE FROM ${table} WHERE id = ?${ownerClause}`,
+      [
+        toBinaryUUID(id),
+        ...(userId ? [toBinaryUUID(userId)] : []),
+      ],
+    );
     return result;
   },
 

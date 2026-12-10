@@ -45,6 +45,9 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
   List functionsMaster = [];
   String selectedFunction = '';
   String? selectedFunctionId;
+  String? defaultFunctionId;
+  String? selectedFunctionSource;
+  String? selectedFunctionValue;
   bool isCustomFunction = false;
   bool _isDisposed = false;
 
@@ -63,7 +66,19 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     final tx = widget.transaction!;
 
     selectedFunction = tx['transactionFunctionName']?.toString().trim() ?? '';
-    selectedFunctionId = tx['transactionFunctionId']?.toString();
+    selectedFunctionSource = tx['functionSource']?.toString();
+    selectedFunctionId = selectedFunctionSource == 'personal'
+        ? tx['transactionFunctionId']?.toString()
+        : null;
+    defaultFunctionId = selectedFunctionSource == 'default'
+        ? tx['defaultFunctionId']?.toString()
+        : null;
+    final selectedId = selectedFunctionSource == 'default'
+        ? defaultFunctionId
+        : selectedFunctionId;
+    if (selectedFunctionSource != null && selectedId != null) {
+      selectedFunctionValue = '$selectedFunctionSource:$selectedId';
+    }
 
     final rawDate = tx['transactionDate']?.toString();
     if (rawDate != null && rawDate.isNotEmpty) {
@@ -120,21 +135,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         });
 
         if (!hasCustom) {
-          loaded.add({'id': null, 'name': 'மற்றவை'});
-        }
-
-        if (widget.isEdit &&
-            selectedFunction.isNotEmpty &&
-            !loaded.any(
-              (e) =>
-                  e is Map &&
-                  (e['name']?.toString().trim().toLowerCase() ?? '') ==
-                      selectedFunction.trim().toLowerCase(),
-            )) {
-          loaded.insert(0, {
-            'id': selectedFunctionId,
-            'name': selectedFunction,
-          });
+          loaded.add({'id': null, 'name': 'மற்றவை', 'source': 'custom'});
         }
 
         if (mounted && !_isDisposed) {
@@ -254,6 +255,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                   ? customFunctionCtrl.text.trim()
                   : null,
               'transactionFunctionId': selectedFunctionId,
+              'defaultFunctionId': defaultFunctionId,
+              'functionSource': selectedFunctionSource,
               'transactionFunctionName': selectedFunction,
             }, showLoading: false)
           : await txServices.createTransactionV2({
@@ -272,6 +275,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                   ? customFunctionCtrl.text.trim()
                   : null,
               'transactionFunctionId': selectedFunctionId,
+              'defaultFunctionId': defaultFunctionId,
+              'functionSource': selectedFunctionSource,
               'transactionFunctionName': selectedFunction,
             }, showLoading: false);
 
@@ -406,9 +411,9 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
   Widget _buildFunctionDropdown(LanguageProvider languageProvider) {
     return CustomDropdown(
       key: ValueKey(
-        'function_dropdown_${selectedFunction}_${functionsMaster.length}',
+        'function_dropdown_${selectedFunctionValue}_${functionsMaster.length}',
       ),
-      initialSelection: selectedFunction.isNotEmpty ? selectedFunction : null,
+      initialSelection: selectedFunctionValue,
       title: languageProvider.tr('transactions.selectFunction'),
       required: true,
       search: false,
@@ -417,13 +422,14 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       prefixIcon: HugeIcons.strokeRoundedWedding,
       notFoundText: languageProvider.tr('transactions.functionNotFound'),
       dropdownMenuEntries: functionsMaster
-          .map((e) => e is Map ? e['name']?.toString() ?? '' : '')
-          .where((name) => name.isNotEmpty)
-          .toList()
-          .map<DropdownMenuEntry<String>>((value) {
+          .whereType<Map<String, dynamic>>()
+          .where((option) => (option['name']?.toString() ?? '').isNotEmpty)
+          .map<DropdownMenuEntry<String>>((option) {
+            final source = option['source']?.toString() ?? '';
+            final id = option['id']?.toString() ?? '';
             return DropdownMenuEntry<String>(
-              value: value,
-              label: value.toUpperCase(),
+              value: '$source:$id',
+              label: option['name'].toString().toUpperCase(),
             );
           })
           .toList(),
@@ -434,17 +440,25 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         final selectedValue = value?.toString().trim() ?? '';
         if (selectedValue.isEmpty) return;
 
-        final selected = functionsMaster.where((element) {
-          if (element is! Map) return false;
-          final name = element['name']?.toString().trim() ?? '';
-          return name.toLowerCase() == selectedValue.toLowerCase();
-        }).toList();
+        Map<String, dynamic>? selected;
+        for (final option in functionsMaster.whereType<Map<String, dynamic>>()) {
+          final source = option['source']?.toString() ?? '';
+          final id = option['id']?.toString() ?? '';
+          if ('$source:$id' == selectedValue) {
+            selected = option;
+            break;
+          }
+        }
+        if (selected == null) return;
+        final source = selected['source']?.toString();
+        final id = selected['id']?.toString();
 
         setState(() {
-          selectedFunction = selectedValue;
-          selectedFunctionId = selected.isNotEmpty
-              ? selected[0]['id']?.toString()
-              : null;
+          selectedFunction = selected['name']?.toString().trim() ?? '';
+          selectedFunctionValue = selectedValue;
+          selectedFunctionSource = source == 'custom' ? null : source;
+          selectedFunctionId = source == 'personal' ? id : null;
+          defaultFunctionId = source == 'default' ? id : null;
           isCustomFunction = _isCustomOption(selectedFunction);
           if (!isCustomFunction) {
             customFunctionCtrl.clear();

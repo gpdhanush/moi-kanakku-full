@@ -10,8 +10,12 @@ function buildFunctionDetails(row) {
     const name = resolveFunctionName(row);
     if (!name) return null;
 
-    const isDefaultFunction = !row.transaction_function_name &&
-        !row.linked_function_name && !row.user_function_name && Boolean(row.default_function_name);
+    const isDefaultFunction = Boolean(row.default_function_id) || (
+        !row.transaction_function_name &&
+        !row.linked_function_name &&
+        !row.user_function_name &&
+        Boolean(row.default_function_name)
+    );
     return {
         name,
         date: isDefaultFunction ? null : row.function_date,
@@ -29,6 +33,7 @@ const Model = {
             userId,
             personId,
             transactionFunctionId,
+            defaultFunctionId,
             transactionFunctionName,
             transactionDate,
             type, // INVEST or RETURN
@@ -44,6 +49,7 @@ const Model = {
             toBinaryUUID(userId),
             toBinaryUUID(personId),
             transactionFunctionId ? toBinaryUUID(transactionFunctionId) : null,
+            defaultFunctionId ? toBinaryUUID(defaultFunctionId) : null,
             transactionFunctionName || null,
             transactionDate,
             type,
@@ -58,9 +64,9 @@ const Model = {
             const id = generateUUID();
             const [result] = await db.query(
                 `INSERT INTO transactions (
-                    id, user_id, person_id, transaction_function_id, transaction_function_name,
+                    id, user_id, person_id, transaction_function_id, default_function_id, transaction_function_name,
                     transaction_date, type, amount, item_name, notes, is_custom, custom_function
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [toBinaryUUID(id), ...rowValues]
             );
             return { insertId: String(id), affectedRows: result.affectedRows };
@@ -68,9 +74,9 @@ const Model = {
 
         const [result] = await db.query(
             `INSERT INTO transactions (
-                user_id, person_id, transaction_function_id, transaction_function_name,
+                user_id, person_id, transaction_function_id, default_function_id, transaction_function_name,
                 transaction_date, type, amount, item_name, notes, is_custom, custom_function
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             rowValues
         );
         return { insertId: String(result.insertId), affectedRows: result.affectedRows };
@@ -85,6 +91,8 @@ const Model = {
         const {
             personId = null,
             transactionFunctionId = null,
+            defaultFunctionId = null,
+            functionSource = null,
             type = null,
             startDate = null,
             endDate = null,
@@ -104,6 +112,17 @@ const Model = {
         if (transactionFunctionId) {
             where += ` AND t.transaction_function_id = ?`;
             params.push(toBinaryUUID(transactionFunctionId));
+        }
+
+        if (defaultFunctionId) {
+            where += ` AND t.default_function_id = ?`;
+            params.push(toBinaryUUID(defaultFunctionId));
+        }
+
+        if (functionSource === 'personal') {
+            where += ` AND t.transaction_function_id IS NOT NULL`;
+        } else if (functionSource === 'default') {
+            where += ` AND t.default_function_id IS NOT NULL`;
         }
 
         if (type) {
@@ -137,10 +156,17 @@ const Model = {
 
         const joinSql = `
             FROM transactions t
-            LEFT JOIN persons p ON t.person_id = p.id
-            LEFT JOIN transaction_functions tf ON t.transaction_function_id = tf.id
-            LEFT JOIN default_functions df ON t.transaction_function_id = df.id AND df.is_deleted = 0
+            INNER JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
+            LEFT JOIN transaction_functions tf
+              ON t.transaction_function_id = tf.id
+             AND tf.user_id = t.user_id
+             AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
+            LEFT JOIN default_functions df
+              ON t.default_function_id = df.id
+             AND df.is_deleted = 0
             ${where}
+              AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
+              AND (t.default_function_id IS NULL OR df.id IS NOT NULL)
         `;
 
         let total = null;
@@ -153,12 +179,11 @@ const Model = {
         }
 
         let query = `
-                 SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.transaction_function_name,
+                 SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.default_function_id,
+                     t.transaction_function_name,
                      t.transaction_date, t.type, t.amount, t.item_name, t.notes, t.is_custom, t.custom_function,
                      t.created_at, t.updated_at, t.is_deleted,
-                     p.user_id AS person_owner_id,
                      p.first_name, p.last_name, p.mobile, p.city, p.occupation,
-                     tf.user_id AS function_owner_id,
                      tf.function_name AS linked_function_name, tf.function_date, tf.location,
                      df.name AS default_function_name
             ${joinSql}
@@ -179,13 +204,10 @@ const Model = {
             return {
                 id: fromBinaryUUID(r.id),
                 userId: fromBinaryUUID(r.user_id),
-                transactionOwnerId: r.user_id ? fromBinaryUUID(r.user_id) : null,
                 personId: fromBinaryUUID(r.person_id),
-                personOwnerId: r.person_owner_id ? fromBinaryUUID(r.person_owner_id) : null,
                 transactionFunctionId: r.transaction_function_id ? fromBinaryUUID(r.transaction_function_id) : null,
-                functionOwnerId: r.function_owner_id ? fromBinaryUUID(r.function_owner_id) : null,
-                linkedFunctionName: r.linked_function_name || null,
-                savedFunctionName: r.transaction_function_name || null,
+                defaultFunctionId: r.default_function_id ? fromBinaryUUID(r.default_function_id) : null,
+                functionSource: r.default_function_id ? 'default' : (r.transaction_function_id ? 'personal' : null),
                 transactionFunctionName: functionName,
                 transactionDate: r.transaction_date,
                 type: r.type,
@@ -202,11 +224,7 @@ const Model = {
                     city: r.city,
                     occupation: r.occupation
                 },
-                function: functionName ? {
-                    name: functionName,
-                    date: !r.transaction_function_name && !r.user_function_name && r.default_function_name ? null : r.function_date,
-                    location: !r.transaction_function_name && !r.user_function_name && r.default_function_name ? null : r.location
-                } : null,
+                function: buildFunctionDetails(r),
                 createdAt: r.created_at,
                 updatedAt: r.updated_at
             };
@@ -227,6 +245,8 @@ const Model = {
             userId = null,
             personId = null,
             transactionFunctionId = null,
+            defaultFunctionId = null,
+            functionSource = null,
             type = null,
             startDate = null,
             endDate = null,
@@ -250,6 +270,17 @@ const Model = {
         if (transactionFunctionId) {
             where += ` AND t.transaction_function_id = ?`;
             params.push(toBinaryUUID(transactionFunctionId));
+        }
+
+        if (defaultFunctionId) {
+            where += ` AND t.default_function_id = ?`;
+            params.push(toBinaryUUID(defaultFunctionId));
+        }
+
+        if (functionSource === 'personal') {
+            where += ` AND t.transaction_function_id IS NOT NULL`;
+        } else if (functionSource === 'default') {
+            where += ` AND t.default_function_id IS NOT NULL`;
         }
 
         if (type) {
@@ -295,9 +326,10 @@ const Model = {
 
         const joinSql = `
             FROM transactions t
-            LEFT JOIN persons p ON t.person_id = p.id
-            LEFT JOIN transaction_functions tf ON t.transaction_function_id = tf.id
-            LEFT JOIN default_functions df ON t.transaction_function_id = df.id
+            LEFT JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
+            LEFT JOIN transaction_functions tf
+              ON t.transaction_function_id = tf.id AND tf.user_id = t.user_id
+            LEFT JOIN default_functions df ON t.default_function_id = df.id
             LEFT JOIN users u ON t.user_id = u.id
             ${where}
         `;
@@ -312,7 +344,8 @@ const Model = {
         }
 
         let query = `
-            SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.transaction_function_name,
+            SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.default_function_id,
+                   t.transaction_function_name,
                    t.transaction_date, t.type, t.amount, t.item_name, t.notes, t.is_custom, t.custom_function,
                    t.created_at, t.updated_at,
                    p.first_name, p.last_name, p.mobile, p.city, p.occupation,
@@ -341,6 +374,8 @@ const Model = {
                 userMobile: r.user_mobile || null,
                 personId: fromBinaryUUID(r.person_id),
                 transactionFunctionId: r.transaction_function_id ? fromBinaryUUID(r.transaction_function_id) : null,
+                defaultFunctionId: r.default_function_id ? fromBinaryUUID(r.default_function_id) : null,
+                functionSource: r.default_function_id ? 'default' : (r.transaction_function_id ? 'personal' : null),
                 transactionFunctionName: resolvedFunctionName,
                 transactionDate: r.transaction_date,
                 type: r.type,
@@ -371,20 +406,31 @@ const Model = {
     /**
      * Get single transaction by ID
      */
-    async readById(transactionId) {
+    async readById(transactionId, userId = null) {
+        const ownerClause = userId ? ' AND t.user_id = ?' : '';
         const [rows] = await db.query(
-                `SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.transaction_function_name,
+                `SELECT t.id, t.user_id, t.person_id, t.transaction_function_id, t.default_function_id,
+                    t.transaction_function_name,
                     t.transaction_date, t.type, t.amount, t.item_name, t.notes, t.is_custom, t.custom_function,
                     t.created_at, t.updated_at,
                     p.first_name, p.last_name, p.mobile, p.city, p.occupation,
                     tf.function_name AS user_function_name, tf.function_date, tf.location,
                     df.name AS default_function_name
              FROM transactions t
-             LEFT JOIN persons p ON t.person_id = p.id
-             LEFT JOIN transaction_functions tf ON t.transaction_function_id = tf.id
-             LEFT JOIN default_functions df ON t.transaction_function_id = df.id
-             WHERE t.id = ? AND (t.is_deleted = 0 OR t.is_deleted IS NULL)`,
-            [toBinaryUUID(transactionId)]
+             INNER JOIN persons p ON t.person_id = p.id AND p.user_id = t.user_id
+             LEFT JOIN transaction_functions tf
+               ON t.transaction_function_id = tf.id
+              AND tf.user_id = t.user_id
+              AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
+             LEFT JOIN default_functions df ON t.default_function_id = df.id AND df.is_deleted = 0
+             WHERE t.id = ?${ownerClause}
+               AND (t.is_deleted = 0 OR t.is_deleted IS NULL)
+               AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
+               AND (t.default_function_id IS NULL OR df.id IS NOT NULL)`,
+            [
+                toBinaryUUID(transactionId),
+                ...(userId ? [toBinaryUUID(userId)] : []),
+            ]
         );
 
         if (rows.length === 0) return null;
@@ -395,6 +441,8 @@ const Model = {
             userId: fromBinaryUUID(r.user_id),
             personId: fromBinaryUUID(r.person_id),
             transactionFunctionId: r.transaction_function_id ? fromBinaryUUID(r.transaction_function_id) : null,
+            defaultFunctionId: r.default_function_id ? fromBinaryUUID(r.default_function_id) : null,
+            functionSource: r.default_function_id ? 'default' : (r.transaction_function_id ? 'personal' : null),
             transactionFunctionName: resolveFunctionName(r),
             transactionDate: r.transaction_date,
             type: r.type,
@@ -419,7 +467,7 @@ const Model = {
     /**
      * Update a transaction
      */
-    async update(transactionId, payload) {
+    async update(transactionId, userId, payload) {
         const {
             transactionDate,
             type,
@@ -427,6 +475,7 @@ const Model = {
             itemName,
             notes,
             transactionFunctionId,
+            defaultFunctionId,
             transactionFunctionName,
             isCustom = 0,
             customFunction = null
@@ -435,10 +484,11 @@ const Model = {
         const [result] = await db.query(
             `UPDATE transactions SET 
                 transaction_date = ?, type = ?,
-                amount = ?, item_name = ?, notes = ?, transaction_function_id = ?, transaction_function_name = ?,
+                amount = ?, item_name = ?, notes = ?, transaction_function_id = ?,
+                default_function_id = ?, transaction_function_name = ?,
                 is_custom = ?, custom_function = ?,
                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = ?`,
+             WHERE id = ? AND user_id = ?`,
             [
                 transactionDate,
                 type,
@@ -446,10 +496,12 @@ const Model = {
                 itemName || null,
                 notes || null,
                 transactionFunctionId ? toBinaryUUID(transactionFunctionId) : null,
+                defaultFunctionId ? toBinaryUUID(defaultFunctionId) : null,
                 transactionFunctionName || null,
                 isCustom ? 1 : 0,
                 customFunction || null,
-                toBinaryUUID(transactionId)
+                toBinaryUUID(transactionId),
+                toBinaryUUID(userId)
             ]
         );
 
@@ -459,11 +511,15 @@ const Model = {
     /**
      * Delete transaction (soft delete)
      */
-    async delete(transactionId) {
+    async delete(transactionId, userId = null) {
+        const ownerClause = userId ? ' AND user_id = ?' : '';
         const [result] = await db.query(
             `UPDATE transactions SET is_deleted = 1, deleted_at = CURRENT_TIMESTAMP
-             WHERE id = ? AND (is_deleted = 0 OR is_deleted IS NULL)`,
-            [toBinaryUUID(transactionId)]
+             WHERE id = ?${ownerClause} AND (is_deleted = 0 OR is_deleted IS NULL)`,
+            [
+                toBinaryUUID(transactionId),
+                ...(userId ? [toBinaryUUID(userId)] : []),
+            ]
         );
         return result.changedRows > 0 || result.affectedRows > 0;
     },
@@ -513,7 +569,14 @@ const Model = {
      * Get transaction summary statistics
      */
     async getStats(userId, filters = {}) {
-        const { personId = null, transactionFunctionId = null, startDate = null, endDate = null } = filters;
+        const {
+            personId = null,
+            transactionFunctionId = null,
+            defaultFunctionId = null,
+            functionSource = null,
+            startDate = null,
+            endDate = null,
+        } = filters;
 
         let query = `
             SELECT 
@@ -522,6 +585,24 @@ const Model = {
                 SUM(amount) as totalAmount
             FROM transactions
             WHERE user_id = ? AND (is_deleted = 0 OR is_deleted IS NULL)
+              AND EXISTS (
+                  SELECT 1 FROM persons p
+                  WHERE p.id = transactions.person_id AND p.user_id = transactions.user_id
+              )
+              AND (
+                  transactions.transaction_function_id IS NULL OR EXISTS (
+                      SELECT 1 FROM transaction_functions tf
+                      WHERE tf.id = transactions.transaction_function_id
+                        AND tf.user_id = transactions.user_id
+                        AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
+                  )
+              )
+              AND (
+                  transactions.default_function_id IS NULL OR EXISTS (
+                      SELECT 1 FROM default_functions df
+                      WHERE df.id = transactions.default_function_id AND df.is_deleted = 0
+                  )
+              )
         `;
 
         const params = [toBinaryUUID(userId)];
@@ -534,6 +615,17 @@ const Model = {
         if (transactionFunctionId) {
             query += ` AND transaction_function_id = ?`;
             params.push(toBinaryUUID(transactionFunctionId));
+        }
+
+        if (defaultFunctionId) {
+            query += ` AND default_function_id = ?`;
+            params.push(toBinaryUUID(defaultFunctionId));
+        }
+
+        if (functionSource === 'personal') {
+            query += ` AND transaction_function_id IS NOT NULL`;
+        } else if (functionSource === 'default') {
+            query += ` AND default_function_id IS NOT NULL`;
         }
 
         if (startDate) {
@@ -575,14 +667,20 @@ const Model = {
     async getByPerson(userId, personId, limit = 50, offset = 0) {
         const [rows] = await db.query(
             `SELECT t.id, t.transaction_date, t.type, t.amount, t.item_name, t.notes, t.is_custom, t.custom_function,
+                    t.transaction_function_id, t.default_function_id,
                     t.transaction_function_name, t.created_at, t.updated_at,
                     tf.function_name AS user_function_name, tf.function_date,
                     df.name AS default_function_name
              FROM transactions t
-             LEFT JOIN transaction_functions tf ON t.transaction_function_id = tf.id
-             LEFT JOIN default_functions df ON t.transaction_function_id = df.id
+             INNER JOIN persons p ON p.id = t.person_id AND p.user_id = t.user_id
+             LEFT JOIN transaction_functions tf
+               ON t.transaction_function_id = tf.id AND tf.user_id = t.user_id
+              AND (tf.is_deleted = 0 OR tf.is_deleted IS NULL)
+             LEFT JOIN default_functions df ON t.default_function_id = df.id AND df.is_deleted = 0
              WHERE t.user_id = ? AND t.person_id = ? 
                AND (t.is_deleted = 0 OR t.is_deleted IS NULL)
+               AND (t.transaction_function_id IS NULL OR tf.id IS NOT NULL)
+               AND (t.default_function_id IS NULL OR df.id IS NOT NULL)
              ORDER BY t.transaction_date DESC
              LIMIT ? OFFSET ?`,
             [toBinaryUUID(userId), toBinaryUUID(personId), limit, offset]
@@ -591,6 +689,8 @@ const Model = {
         return rows.map(r => ({
             id: fromBinaryUUID(r.id),
             transactionFunctionId: r.transaction_function_id ? fromBinaryUUID(r.transaction_function_id) : null,
+            defaultFunctionId: r.default_function_id ? fromBinaryUUID(r.default_function_id) : null,
+            functionSource: r.default_function_id ? 'default' : (r.transaction_function_id ? 'personal' : null),
             transactionFunctionName: resolveFunctionName(r),
             transactionDate: r.transaction_date,
             type: r.type,
