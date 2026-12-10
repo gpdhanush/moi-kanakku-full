@@ -76,7 +76,7 @@ From the backend application directory, run:
 npm run restart
 ```
 
-This updates `tmp/restart.txt` to request a LiteSpeed/Passenger restart. Activation is deferred to Passenger; a successful command only confirms the restart request was written, not that the application has restarted.
+This updates `tmp/restart.txt` to request a LiteSpeed/Passenger restart and prints the exact file path and modification time. Activation is deferred to Passenger; a successful command only confirms the restart request was written, not that the application has restarted.
 
 ---
 
