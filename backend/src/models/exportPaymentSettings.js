@@ -10,6 +10,7 @@ function mapRow(row) {
         payeeName: row.payee_name || '',
         amount: row.amount != null ? Number(row.amount) : null,
         qrImagePath: row.qr_image_path || '',
+        enabled: row.payments_enabled == null ? true : Boolean(row.payments_enabled),
         updatedBy: row.updated_by != null ? fromBinaryUUID(row.updated_by) : null,
         updatedByName: row.updater_name || null,
         updatedAt: row.updated_at || null,
@@ -21,7 +22,7 @@ const ExportPaymentSettings = {
     async get() {
         try {
             const [rows] = await db.query(
-                `SELECT s.upi_id, s.payee_name, s.amount, s.qr_image_path, s.updated_by, s.updated_at,
+                `SELECT s.upi_id, s.payee_name, s.amount, s.qr_image_path, s.payments_enabled, s.updated_by, s.updated_at,
                         a.full_name AS updater_name
                  FROM export_payment_settings s
                  LEFT JOIN admins a ON a.id = s.updated_by
@@ -36,15 +37,16 @@ const ExportPaymentSettings = {
     },
 
     /** Prices are fixed export plans now, so the legacy `amount` column is left as is. */
-    async saveDetails({ upiId, payeeName, updatedBy }) {
+    async saveDetails({ upiId, payeeName, enabled, updatedBy }) {
         await db.query(
-            `INSERT INTO export_payment_settings (id, upi_id, payee_name, updated_by)
-             VALUES (?, ?, ?, ?)
+            `INSERT INTO export_payment_settings (id, upi_id, payee_name, payments_enabled, updated_by)
+             VALUES (?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
                upi_id = VALUES(upi_id),
                payee_name = VALUES(payee_name),
+               payments_enabled = VALUES(payments_enabled),
                updated_by = VALUES(updated_by)`,
-            [SETTINGS_ID, upiId || null, payeeName || null, updatedBy ? toBinaryUUID(updatedBy) : null]
+            [SETTINGS_ID, upiId || null, payeeName || null, enabled === false ? 0 : 1, updatedBy ? toBinaryUUID(updatedBy) : null]
         );
         return ExportPaymentSettings.get();
     },

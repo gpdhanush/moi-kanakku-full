@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/axios';
 
-export type ExportPaymentStatus = 'pending' | 'approved' | 'rejected';
+export type ExportPaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled';
 export type ExportPaymentStatusFilter = ExportPaymentStatus | 'all';
 
 export type ExportPlanId = 'single' | 'pack5' | 'lifetime';
@@ -48,6 +48,7 @@ export interface ExportPaymentStats {
   pending: number;
   approved: number;
   rejected: number;
+  cancelled: number;
 }
 
 export interface ExportPaymentListResult {
@@ -63,6 +64,7 @@ export interface ExportPaymentSettings {
   qrImageUrl: string | null;
   upiUri: string | null;
   configured: boolean;
+  enabled: boolean;
   updatedAt: string | null;
   updatedByName: string | null;
 }
@@ -125,7 +127,7 @@ export const exportPaymentsApi = {
           total: body.responseValue?.length ?? 0,
           totalPages: 1,
         },
-        stats: body.stats ?? { total: 0, pending: 0, approved: 0, rejected: 0 },
+          stats: body.stats ?? { total: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0 },
       };
     } catch (error) {
       rethrow(error, 'Failed to load payments.');
@@ -152,6 +154,20 @@ export const exportPaymentsApi = {
     }
   },
 
+  cancel: async (payload: { paymentId: string; remarks: string }): Promise<ExportPayment> => {
+    try {
+      const response = await apiClient.post<ApiResponse<ExportPayment>>(
+        '/export-payments/admin/cancel', payload, { skipErrorHandler: true }
+      );
+      if (response.data.responseType !== 'S') {
+        throw new Error(messageFrom(response.data.responseValue, 'Cancellation failed.'));
+      }
+      return response.data.responseValue;
+    } catch (error) {
+      rethrow(error, 'Cancellation failed.');
+    }
+  },
+
   getSettings: async (): Promise<ExportPaymentSettings> => {
     try {
       const response = await apiClient.get<ApiResponse<ExportPaymentSettings>>(
@@ -167,6 +183,7 @@ export const exportPaymentsApi = {
   saveSettings: async (payload: {
     upiId: string;
     payeeName: string;
+    enabled: boolean;
   }): Promise<ExportPaymentSettings> => {
     try {
       const response = await apiClient.put<ApiResponse<ExportPaymentSettings>>(

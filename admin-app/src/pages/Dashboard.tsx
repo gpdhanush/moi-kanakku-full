@@ -241,32 +241,38 @@ export default function Dashboard() {
       today.getFullYear() === year && today.getMonth() + 1 === monthNumber;
     const maxDay = isCurrentMonth ? today.getDate() : daysInMonth;
 
-    const counts = new Map<string, number>();
-    const apiRows = analytics?.dailyLogins ?? [];
-    for (const row of apiRows) {
+    const logins = new Map<string, number>();
+    const signups = new Map<string, number>();
+    for (const row of analytics?.dailyLogins ?? []) {
       const key = String(row.date ?? "").slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !key.startsWith(`${selectedMonth}-`)) {
         continue;
       }
-      counts.set(key, Number(row.count) || 0);
+      logins.set(key, Number(row.count) || 0);
+    }
+
+    for (const row of analytics?.dailySignups ?? []) {
+      const key = String(row.date ?? "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !key.startsWith(`${selectedMonth}-`)) continue;
+      signups.set(key, Number(row.count) || 0);
     }
 
     // Fallback when API is outdated / missing dailyLogins: use recent login timestamps.
-    if (counts.size === 0) {
+    if (logins.size === 0) {
       for (const user of analytics?.recentLogins ?? []) {
         const key = String(user.lastLogin ?? "").slice(0, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !key.startsWith(`${selectedMonth}-`)) {
           continue;
         }
-        counts.set(key, (counts.get(key) || 0) + 1);
+        logins.set(key, (logins.get(key) || 0) + 1);
       }
     }
 
     return Array.from({ length: maxDay }, (_, index) => {
       const key = `${selectedMonth}-${String(index + 1).padStart(2, "0")}`;
-      return { date: key, count: counts.get(key) || 0 };
+      return { date: key, logins: logins.get(key) || 0, signups: signups.get(key) || 0 };
     });
-  }, [analytics?.dailyLogins, analytics?.recentLogins, selectedMonth]);
+  }, [analytics?.dailyLogins, analytics?.dailySignups, analytics?.recentLogins, selectedMonth]);
 
   return (
     <>
@@ -384,18 +390,17 @@ export default function Dashboard() {
                       <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
                         <Card>
                           <CardHeader>
-                            <CardTitle>Login trend</CardTitle>
+                            <CardTitle>Daily logins &amp; signups</CardTitle>
                             <CardDescription>
-                              Daily user logins in the selected month · hover for date and count
+                              Compare daily activity for {formatMonthLabel(selectedMonth)}. Hover a day for counts.
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
                             <SignupTrendChart
                               data={loginTrendData}
                               height={260}
-                              seriesLabel="Logins"
-                              emptyMessage="No logins recorded for this month."
-                              ariaLabel={`Daily logins for ${formatMonthLabel(selectedMonth)}`}
+                              emptyMessage="No logins or signups recorded for this month."
+                              ariaLabel={`Daily logins and signups for ${formatMonthLabel(selectedMonth)}`}
                             />
                           </CardContent>
                         </Card>

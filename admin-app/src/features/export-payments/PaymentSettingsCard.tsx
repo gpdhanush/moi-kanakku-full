@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { formatDateTime } from "@/lib/formatters";
@@ -28,6 +29,7 @@ export function PaymentSettingsCard() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [upiId, setUpiId] = useState("");
   const [payeeName, setPayeeName] = useState("");
+  const [enabled, setEnabled] = useState(true);
   const [generatedQr, setGeneratedQr] = useState<string | null>(null);
 
   const { data, isLoading, isError, error } = useQuery({
@@ -40,6 +42,7 @@ export function PaymentSettingsCard() {
     if (!data) return;
     setUpiId(data.upiId);
     setPayeeName(data.payeeName);
+    setEnabled(data.enabled);
   }, [data]);
 
   // Preview of the QR the app generates from the saved UPI ID.
@@ -86,7 +89,7 @@ export function PaymentSettingsCard() {
   const dirty =
     !!data &&
     (trimmedUpi !== data.upiId ||
-      payeeName.trim() !== data.payeeName);
+      payeeName.trim() !== data.payeeName || enabled !== data.enabled);
   const busy = saveMutation.isPending || uploadMutation.isPending || removeMutation.isPending;
 
   const onFileChosen = (file: File | undefined) => {
@@ -119,7 +122,7 @@ export function PaymentSettingsCard() {
                   : "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-300"
               }
             >
-              {data.configured ? "Payments on" : "Not set up — app shows payments unavailable"}
+              {!data.enabled ? "Payments paused" : data.configured ? "Payments on" : "Not set up"}
             </Badge>
           )}
         </div>
@@ -151,9 +154,23 @@ export function PaymentSettingsCard() {
                 saveMutation.mutate({
                   upiId: trimmedUpi,
                   payeeName: payeeName.trim(),
+                  enabled,
                 });
               }}
             >
+              <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/20 p-3 sm:col-span-2">
+                <div className="space-y-0.5">
+                  <Label htmlFor="export-payments-enabled" className="text-sm font-semibold">Accept new export payments</Label>
+                  <p className="text-xs text-muted-foreground">Pause this to hide payment details and block new payment submissions in the app.</p>
+                </div>
+                <Switch
+                  id="export-payments-enabled"
+                  checked={enabled}
+                  onCheckedChange={setEnabled}
+                  disabled={busy}
+                  aria-label="Accept new export payments"
+                />
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="export-upi-id">UPI ID</Label>
                 <Input

@@ -12,6 +12,7 @@ router.post('/consume', authenticateToken, controller.consume);
 // Admin review endpoints
 router.get('/admin/list', authenticateAdminToken, controller.adminList);
 router.post('/admin/review', authenticateAdminToken, controller.adminReview);
+router.post('/admin/cancel', authenticateAdminToken, controller.adminCancel);
 router.get('/admin/settings', authenticateAdminToken, controller.adminGetSettings);
 router.put('/admin/settings', authenticateAdminToken, controller.adminSaveSettings);
 router.post('/admin/settings/qr', authenticateAdminToken, controller.adminUploadQr);

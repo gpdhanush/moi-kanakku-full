@@ -1,173 +1,103 @@
 import { useMemo } from "react";
-import { d3Curve, defineChart, lineY } from "@tanstack/charts";
+import { barY, defineChart, group } from "@tanstack/charts";
 import { crosshair } from "@tanstack/charts/crosshair";
 import { Chart } from "@tanstack/charts/react";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { scalePoint } from "@tanstack/charts/scales/point";
+import { scaleBand } from "@tanstack/charts/scales/band";
 import { tooltip } from "@tanstack/charts/tooltip";
-import { curveCatmullRom } from "d3-shape";
 import { cn } from "@/lib/utils";
 
-type TrendPoint = {
-  date: string;
-  count: number;
-};
+type TrendPoint = { date: string; logins: number; signups: number };
 
 type SignupTrendChartProps = {
   data: TrendPoint[];
   height?: number;
   className?: string;
   ariaLabel?: string;
-  seriesLabel?: string;
   emptyMessage?: string;
 };
 
 function formatAxisDate(rawDate: string): string {
   const date = new Date(`${rawDate}T00:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return rawDate.length >= 10 ? rawDate.slice(5) : rawDate;
-  }
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return Number.isNaN(date.getTime()) ? rawDate.slice(-2) : String(date.getDate());
 }
 
 export function SignupTrendChart({
   data,
   height = 260,
   className,
-  ariaLabel = "Daily trend",
-  seriesLabel = "Count",
-  emptyMessage = "No data recorded for this month.",
+  ariaLabel = "Daily logins and signups",
+  emptyMessage = "No activity recorded for this month.",
 }: SignupTrendChartProps) {
-  const points = useMemo(
-    () =>
-      data.map((item) => ({
-        date: formatAxisDate(
-          typeof item.date === "string"
-            ? item.date.slice(0, 10)
-            : String(item.date),
-        ),
-        count: Number(item.count) || 0,
-      })),
-    [data],
-  );
+  const points = useMemo(() => data.flatMap((item) => {
+    const date = formatAxisDate(item.date.slice(0, 10));
+    return [
+      { date, series: "Logins", count: Number(item.logins) || 0 },
+      { date, series: "Signups", count: Number(item.signups) || 0 },
+    ];
+  }), [data]);
 
-  const chartDefinition = useMemo(
-    () =>
-      defineChart({
-        marks: [
-          lineY(points, {
-            x: "date",
-            y: "count",
-            stroke: "#02B2AF",
-            strokeWidth: 2.5,
-            points: true,
-            curve: d3Curve(curveCatmullRom),
-          }),
-          crosshair({
-            x: {
-              label: {
-                format: (value) => String(value),
-                fill: "#ffffff",
-                stroke: "#334155",
-                strokeWidth: 12,
-                fontSize: 11,
-                fontWeight: 700,
-                offset: 10,
-              },
-              stroke: "#64748b",
-              strokeWidth: 1,
-              strokeDasharray: "4 4",
-            },
-            y: {
-              label: {
-                format: (value) => String(value),
-                fill: "#ffffff",
-                stroke: "#334155",
-                strokeWidth: 12,
-                fontSize: 11,
-                fontWeight: 700,
-                offset: 10,
-              },
-              stroke: "#64748b",
-              strokeWidth: 1,
-              strokeDasharray: "4 4",
-            },
-            marker: {
-              radius: 5,
-              fill: "#02B2AF",
-              stroke: "#ffffff",
-              strokeWidth: 2,
-            },
-          }),
-        ],
-        scales: {
-          x: {
-            scale: () => scalePoint<string>().padding(0.2),
-            axis: { label: "Date" },
-          },
-          y: {
-            scale: scaleLinear,
-            nice: true,
-            grid: true,
-            axis: { label: seriesLabel },
-          },
-        },
-        focus: "nearest-x",
-        maxFocusDistance: Number.POSITIVE_INFINITY,
-        tooltip: {
-          use: tooltip,
-          className: "mk-users-chart-tooltip",
-          content: (focusedPoints) => {
-            const primary = focusedPoints[0];
-            if (!primary) return { rows: [] };
-            return {
-              title: String(primary.xValue ?? ""),
-              rows: [
-                {
-                  label: seriesLabel,
-                  value: String(Number(primary.yValue ?? 0)),
-                  color: "#02B2AF",
-                  active: true,
-                },
-              ],
-            };
-          },
-        },
-        svgAnimation: true,
+  const chartDefinition = useMemo(() => defineChart({
+    marks: [
+      barY(points, {
+        x: "date",
+        y: "count",
+        z: "series",
+        layout: group({ padding: 0.14 }),
+        fill: (datum) => datum.series === "Logins" ? "#0f766e" : "#d97706",
+        radius: { end: 4 },
+        maxThickness: 18,
       }),
-    [points, seriesLabel],
-  );
+      crosshair({
+        x: { stroke: "#94a3b8", strokeWidth: 1, strokeDasharray: "3 4" },
+      }),
+    ],
+    scales: {
+      x: { scale: () => scaleBand<string>().padding(0.22), axis: { label: "Day of month" } },
+      y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Users" } },
+    },
+    focus: "nearest-x",
+    maxFocusDistance: Number.POSITIVE_INFINITY,
+    tooltip: {
+      use: tooltip,
+      className: "mk-users-chart-tooltip",
+      content: (focusedPoints) => {
+        const first = focusedPoints[0];
+        if (!first) return { rows: [] };
+        const day = String(first.xValue ?? "");
+        const matching = points.filter((point) => point.date === day);
+        return {
+          title: `Day ${day}`,
+          rows: matching.map((point) => ({
+            label: point.series,
+            value: String(point.count),
+            color: point.series === "Logins" ? "#0f766e" : "#d97706",
+            active: true,
+          })),
+        };
+      },
+    },
+    svgAnimation: true,
+  }), [points]);
 
   const total = points.reduce((sum, point) => sum + point.count, 0);
   if (points.length === 0 || total === 0) {
-    return (
-      <div
-        className={cn(
-          "flex items-center justify-center text-sm text-muted-foreground",
-          className,
-        )}
-        style={{ height }}
-      >
-        {emptyMessage}
-      </div>
-    );
+    return <div className={cn("flex items-center justify-center text-sm text-muted-foreground", className)} style={{ height }}>{emptyMessage}</div>;
   }
 
   return (
-    <div
-      className={cn("mk-users-monthly-chart w-full", className)}
-      style={{ height }}
-    >
+    <div className={cn("mk-users-monthly-chart w-full", className)} style={{ height }}>
       <Chart
         definition={chartDefinition}
         height={height}
         className="h-full w-full"
         ariaLabel={ariaLabel}
-        ariaDescription={`Line chart of daily ${seriesLabel.toLowerCase()}. Hover to see date and count.`}
+        ariaDescription="Grouped bar chart of daily logins and signups. Hover over a day to compare both counts."
       />
+      <div className="mt-2 flex items-center justify-center gap-5 text-xs text-muted-foreground" aria-hidden="true">
+        <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-teal-700" />Logins</span>
+        <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-amber-600" />Signups</span>
+      </div>
     </div>
   );
 }

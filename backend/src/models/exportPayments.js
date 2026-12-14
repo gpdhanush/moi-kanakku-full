@@ -2,7 +2,7 @@ const db = require('../config/database');
 const { toBinaryUUID, fromBinaryUUID } = require('../helpers/uuid');
 const { LIFETIME_PLAN } = require('../config/exportPayment');
 
-const STATUSES = ['pending', 'approved', 'rejected'];
+const STATUSES = ['pending', 'approved', 'rejected', 'cancelled'];
 
 function mapRow(r) {
     if (!r) return null;
@@ -158,7 +158,7 @@ const Model = {
         const [rows] = await db.query(
             `SELECT status, COUNT(*) AS count FROM export_payments GROUP BY status`
         );
-        const result = { total: 0, pending: 0, approved: 0, rejected: 0 };
+        const result = { total: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0 };
         rows.forEach((row) => {
             const count = Number(row.count || 0);
             result.total += count;
@@ -179,6 +179,17 @@ const Model = {
              WHERE id = ? AND status = 'pending'`,
             [status, remarks || null, adminId != null ? toBinaryUUID(adminId) : null,
                 exportsAllowed ?? null, toBinaryUUID(id)]
+        );
+        return (result.affectedRows || 0) > 0;
+    },
+
+    /** Cancel any active payment, revoking export access while retaining its audit history. */
+    async cancel(id, { adminId, remarks }) {
+        const [result] = await db.query(
+            `UPDATE export_payments
+             SET status = 'cancelled', admin_remarks = ?, reviewed_by = ?, reviewed_at = NOW()
+             WHERE id = ? AND status IN ('pending', 'approved')`,
+            [remarks || null, adminId != null ? toBinaryUUID(adminId) : null, toBinaryUUID(id)]
         );
         return (result.affectedRows || 0) > 0;
     },

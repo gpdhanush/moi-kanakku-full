@@ -51,6 +51,7 @@ async function getExportPaymentConfig(req = null) {
     const upiId = (saved?.upiId || process.env.EXPORT_PAYMENT_UPI_ID || '').trim();
     const payeeName = (saved?.payeeName || process.env.EXPORT_PAYMENT_PAYEE_NAME || '').trim();
     const qrImagePath = saved?.qrImagePath || '';
+    const enabled = saved?.enabled !== false;
     const defaultPlan = findPlan(DEFAULT_PLAN);
     const plans = PLANS.map((plan) => ({
         id: plan.id,
@@ -62,7 +63,8 @@ async function getExportPaymentConfig(req = null) {
 
     return {
         // Payable when the app can show a QR: generated from the UPI ID, or uploaded.
-        configured: Boolean((upiId && payeeName) || qrImagePath),
+        enabled,
+        configured: enabled && Boolean((upiId && payeeName) || qrImagePath),
         upiId,
         payeeName,
         plans,

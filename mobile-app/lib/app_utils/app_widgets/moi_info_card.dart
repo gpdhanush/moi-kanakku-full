@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:moi/app_themes/index.dart';
 
@@ -85,6 +86,7 @@ class MoiInfoTile extends StatelessWidget {
   final bool showChevron;
   final bool showDivider;
   final bool isDestructive;
+  final double? semanticOrder;
 
   const MoiInfoTile({
     super.key,
@@ -97,6 +99,7 @@ class MoiInfoTile extends StatelessWidget {
     this.showChevron = true,
     this.showDivider = true,
     this.isDestructive = false,
+    this.semanticOrder,
   });
 
   @override
@@ -109,83 +112,96 @@ class MoiInfoTile extends StatelessWidget {
         ? colorScheme.error.withValues(alpha: 0.12)
         : primary.withValues(alpha: 0.1);
     final titleColor = isDestructive ? colorScheme.error : colors.textPrimary;
+    final order = semanticOrder;
+    final sortKey = order == null ? null : OrdinalSortKey(order);
 
     return Column(
       children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    alignment: Alignment.center,
-                    child: HugeIcon(
-                      icon: icon,
-                      color: iconColor,
-                      size: 18,
-                      strokeWidth: 1.8,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: AppTypography.label.copyWith(
-                            color: titleColor,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+        Semantics(
+          sortKey: sortKey,
+          button: order != null && onTap != null,
+          label: order == null ? null : title,
+          hint: order == null ? null : subtitle,
+          onTap: order == null ? null : onTap,
+          excludeSemantics: order != null,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              excludeFromSemantics: order != null,
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(18),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: iconBackground,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: ExcludeSemantics(
+                        child: HugeIcon(
+                          icon: icon,
+                          color: iconColor,
+                          size: 18,
+                          strokeWidth: 1.8,
                         ),
-                        const SizedBox(height: 2),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: AppTypography.label.copyWith(
+                              color: titleColor,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            style: AppTypography.body.copyWith(
+                              color: colors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (trailing != null)
+                      trailing!
+                    else ...[
+                      if (trailingLabel != null)
                         Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          trailingLabel!,
                           style: AppTypography.body.copyWith(
                             color: colors.textSecondary,
-                            fontSize: 12,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      if (showChevron) ...[
+                        const SizedBox(width: 4),
+                        ExcludeSemantics(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedArrowRight01,
+                            strokeWidth: 1.9,
+                            size: 16,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (trailing != null)
-                    trailing!
-                  else ...[
-                    if (trailingLabel != null)
-                      Text(
-                        trailingLabel!,
-                        style: AppTypography.body.copyWith(
-                          color: colors.textSecondary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    if (showChevron) ...[
-                      const SizedBox(width: 4),
-                      HugeIcon(
-                        icon: HugeIcons.strokeRoundedArrowRight01,
-                        strokeWidth: 1.9,
-                        size: 16,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
                     ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

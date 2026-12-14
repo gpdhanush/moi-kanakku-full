@@ -143,6 +143,7 @@ async function settingsResponse(req) {
         qrImageUrl: config.qrImageUrl,
         upiUri: config.upiUri,
         configured: config.configured,
+        enabled: config.enabled,
         updatedAt: toISOStringOrNull(config.updatedAt),
         updatedByName: config.updatedByName,
     };
@@ -384,6 +385,46 @@ exports.controller = {
         }
     },
 
+    /** POST /export-payments/admin/cancel { paymentId, remarks } */
+    adminCancel: async (req, res) => {
+        try {
+            const paymentId = req.body?.paymentId;
+            const remarks = String(req.body?.remarks ?? 'Cancelled by admin').trim().slice(0, MAX_REMARKS_LENGTH);
+            const idCheck = validateUuid(paymentId, 'paymentId');
+            if (!idCheck.ok) return sendUuidError(res, idCheck.message);
+            if (!remarks) return fail(res, 400, 'Add a reason when cancelling a payment.');
+
+            const payment = await Model.readById(paymentId);
+            if (!payment) return fail(res, 404, 'Payment not found.');
+            if (!['pending', 'approved'].includes(payment.status)) {
+                return fail(res, 409, `Payment is already ${payment.status}.`);
+            }
+
+            const updated = await Model.cancel(paymentId, { adminId: adminIdOf(req), remarks });
+            if (!updated) return fail(res, 409, 'Payment was already updated.');
+            recordAuditLog({
+                userId: payment.userId,
+                action: 'EXPORT_PAYMENT_CANCEL',
+                entityType: 'export_payment',
+                entityId: paymentId,
+                summary: `Cancelled export payment ${payment.upiTxnId}`,
+                metadata: { previousStatus: payment.status, remarks },
+                req,
+            });
+            notifyUser(payment.userId, 'PDF export payment cancelled',
+                payment.status === 'approved'
+                    ? 'Your PDF export payment access was cancelled by an administrator.'
+                    : 'Your pending PDF export payment was cancelled by an administrator.');
+            return res.status(200).json({
+                responseType: 'S',
+                responseValue: formatPayment(await Model.readById(paymentId)),
+            });
+        } catch (error) {
+            logger.error('Export payment cancellation failed:', error);
+            return fail(res, 500, 'Unable to cancel payment.');
+        }
+    },
+
     /** GET /export-payments/admin/settings */
     adminGetSettings: async (req, res) => {
         try {
@@ -399,6 +440,7 @@ exports.controller = {
         try {
             const upiId = String(req.body?.upiId ?? '').trim();
             const payeeName = String(req.body?.payeeName ?? '').trim().replace(/\s+/g, ' ');
+            const enabled = req.body?.enabled !== false;
 
             if (upiId && !UPI_ID_PATTERN.test(upiId)) return fail(res, 400, 'Enter a valid UPI ID, e.g. name@okaxis.');
             if (upiId && !payeeName) return fail(res, 400, 'Payee name is required with a UPI ID.');
@@ -407,6 +449,7 @@ exports.controller = {
             await ExportPaymentSettings.saveDetails({
                 upiId,
                 payeeName,
+                enabled,
                 updatedBy: adminIdOf(req),
             });
             return res.status(200).json({ responseType: 'S', responseValue: await settingsResponse(req) });

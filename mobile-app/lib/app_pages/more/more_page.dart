@@ -4,12 +4,14 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:intl/intl.dart';
 import 'package:moi/app_configs/index.dart';
 import 'package:moi/app_pages/export_payment/export_payment_page.dart';
+import 'package:moi/app_pages/more/promoted_apps_section.dart';
 import 'package:moi/app_pages/settings_page/settings_menus_panel.dart';
 import 'package:moi/app_services/connection.dart';
 import 'package:moi/app_services/export_service.dart';
 import 'package:moi/app_services/index.dart';
 import 'package:moi/app_storages/secure_storages.dart';
 import 'package:moi/app_themes/index.dart';
+import 'package:moi/app_utils/app_global/play_store_launcher.dart';
 import 'package:moi/app_utils/app_providers/language_provider.dart';
 import 'package:moi/app_utils/app_providers/user_provider.dart';
 import 'package:moi/app_utils/index.dart';
@@ -80,6 +82,24 @@ class MorePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                PromotedAppsSection(
+                  sectionTitle: languageProvider.tr('more.ourApps'),
+                  passwordManagerTitle: languageProvider.tr(
+                    'more.passwordManager',
+                  ),
+                  passwordManagerSubtitle: languageProvider.tr(
+                    'more.passwordManagerHint',
+                  ),
+                  musicAppTitle: languageProvider.tr('more.musicApp'),
+                  musicAppSubtitle: languageProvider.tr('more.musicAppHint'),
+                  onPasswordManagerTap: () {
+                    _openStoreListing(context, 'com.renzo.password');
+                  },
+                  onMusicAppTap: () {
+                    _openStoreListing(context, 'com.renzo.music');
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 SettingsMenusPanel(
                   onContactUs: () => Navigator.pushNamed(context, 'contact_us'),
                   onRateUs: () => _rateApp(),
@@ -94,6 +114,17 @@ class MorePage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _openStoreListing(BuildContext context, String packageId) async {
+    final opened = await openPlayStoreListing(packageId);
+    if (!context.mounted || opened) return;
+
+    final languageProvider = Provider.of<LanguageProvider>(
+      context,
+      listen: false,
+    );
+    AlertServices().errorToast(languageProvider.tr('more.appLinkError'));
   }
 
   Future<void> _rateApp() async {

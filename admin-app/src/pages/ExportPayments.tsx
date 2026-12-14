@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BadgeIndianRupee,
+  Ban,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -61,6 +62,7 @@ const STATUS_FILTERS: { value: ExportPaymentStatusFilter; label: string }[] = [
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
+  { value: "cancelled", label: "Cancelled" },
   { value: "all", label: "All statuses" },
 ];
 
@@ -69,6 +71,7 @@ const STATUS_STYLES: Record<ExportPaymentStatus, string> = {
   approved:
     "border-transparent bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   rejected: "border-transparent bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  cancelled: "border-transparent bg-slate-500/15 text-slate-700 dark:text-slate-300",
 };
 
 const PLAN_EXPORTS: Record<string, number | null> = { single: 1, pack5: 5, lifetime: null };
@@ -95,6 +98,8 @@ export default function ExportPayments() {
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
   const [remarks, setRemarks] = useState("");
+  const [cancelTarget, setCancelTarget] = useState<ExportPayment | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
 
   const queryClient = useQueryClient();
   const metaElement = usePageMeta({
@@ -138,6 +143,20 @@ export default function ExportPayments() {
     },
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: () => {
+      if (!cancelTarget) throw new Error("Choose a payment to cancel.");
+      return exportPaymentsApi.cancel({ paymentId: cancelTarget.id, remarks: cancelReason.trim() });
+    },
+    onSuccess: () => {
+      toast({ title: "Payment cancelled", description: "Its export access was revoked and the record was retained." });
+      setCancelTarget(null);
+      setCancelReason("");
+      queryClient.invalidateQueries({ queryKey: ["admin", "export-payments"] });
+    },
+    onError: (err: Error) => toast({ title: "Cancellation failed", description: err.message, variant: "destructive" }),
+  });
+
   const openReview = (payment: ExportPayment, action: "approve" | "reject") => {
     setRemarks("");
     setReviewTarget({ payment, action });
@@ -169,9 +188,9 @@ export default function ExportPayments() {
 
         <PaymentSettingsCard />
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {isLoading || !stats ? (
-            Array.from({ length: 3 }).map((_, i) => (
+            Array.from({ length: 4 }).map((_, i) => (
               <StatCardSkeleton key={i} size="sm" />
             ))
           ) : (
@@ -206,6 +225,17 @@ export default function ExportPayments() {
                 color="rose"
                 onClick={() => {
                   setStatus("rejected");
+                  setPage(1);
+                }}
+              />
+              <StatCard
+                size="sm"
+                title="Cancelled"
+                value={stats.cancelled}
+                icon={Ban}
+                color="orange"
+                onClick={() => {
+                  setStatus("cancelled");
                   setPage(1);
                 }}
               />
@@ -376,8 +406,8 @@ export default function ExportPayments() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        {row.status === "pending" ? (
-                          <div className="flex justify-end gap-2">
+                            {row.status === "pending" ? (
+                          <div className="flex flex-wrap justify-end gap-2">
                             <Button
                               size="sm"
                               className="gap-1"
@@ -395,7 +425,26 @@ export default function ExportPayments() {
                               <X className="h-4 w-4" />
                               Reject
                             </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              onClick={() => { setCancelTarget(row); setCancelReason("Cancelled by admin"); }}
+                            >
+                              <Ban className="h-4 w-4" />
+                              Cancel
+                            </Button>
                           </div>
+                        ) : row.status === "approved" ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="gap-1 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => { setCancelTarget(row); setCancelReason("Cancelled by admin"); }}
+                          >
+                            <Ban className="h-4 w-4" />
+                            Revoke access
+                          </Button>
                         ) : (
                           <span className="text-sm text-muted-foreground">—</span>
                         )}
@@ -517,6 +566,51 @@ export default function ExportPayments() {
             >
               {reviewMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {reviewTarget?.action === "reject" ? "Reject" : "Approve"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={cancelTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !cancelMutation.isPending) {
+            setCancelTarget(null);
+            setCancelReason("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{cancelTarget?.status === "approved" ? "Revoke export access?" : "Cancel payment record?"}</DialogTitle>
+            <DialogDescription>
+              This marks the payment as cancelled and keeps its history. For an approved payment, the user immediately loses the exports granted by it.
+            </DialogDescription>
+          </DialogHeader>
+          {cancelTarget && (
+            <div className="space-y-3">
+              <p className="rounded-md bg-muted/50 p-3 text-sm">
+                {displayValue(cancelTarget.userName)} · {paymentPlanLabel(cancelTarget)} · {cancelTarget.upiTxnId}
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="cancel-payment-reason">Cancellation reason</Label>
+                <Textarea
+                  id="cancel-payment-reason"
+                  value={cancelReason}
+                  maxLength={500}
+                  onChange={(event) => setCancelReason(event.target.value)}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelTarget(null)} disabled={cancelMutation.isPending}>Keep payment</Button>
+            <Button
+              variant="destructive"
+              disabled={!cancelTarget || !cancelReason.trim() || cancelMutation.isPending}
+              onClick={() => cancelMutation.mutate()}
+            >
+              {cancelMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Confirm cancellation
             </Button>
           </DialogFooter>
         </DialogContent>
