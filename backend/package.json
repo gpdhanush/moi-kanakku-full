@@ -37,5 +37,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.7"
+  },
+  "allowScripts": {
+    "protobufjs@7.6.6": true
   }
 }
