@@ -12,9 +12,8 @@ const { ExportPaymentSettings } = require('../models/exportPaymentSettings');
 const { queuePushNotification } = require('./notificationController');
 const { Notification, NotificationType } = require('../models/notificationModels');
 const { queueEmail, getExportPaymentSubmittedEmailContent } = require('../services/emailService');
+const { isValidUpiTxnId } = require('../helpers/upiTxnId');
 
-// UPI transaction reference numbers (UTR / "UPI Ref No.") are 12 digits.
-const UPI_TXN_ID_PATTERN = /^\d{12}$/;
 const MAX_REMARKS_LENGTH = 500;
 
 const toISOStringOrNull = (value) => {
@@ -228,8 +227,12 @@ exports.controller = {
             if (!idCheck.ok) return sendUuidError(res, idCheck.message);
 
             const upiTxnId = normalizeTxnId(req.body?.upiTxnId);
-            if (!UPI_TXN_ID_PATTERN.test(upiTxnId)) {
-                return fail(res, 400, 'Enter the 12-digit UPI transaction ID (UTR).');
+            if (!isValidUpiTxnId(upiTxnId)) {
+                return fail(
+                    res,
+                    400,
+                    'Enter a valid 12-digit UPI reference number (UTR); it cannot be the same digit repeated.'
+                );
             }
 
             const planId = req.body?.plan == null || req.body.plan === ''
@@ -422,6 +425,37 @@ exports.controller = {
         } catch (error) {
             logger.error('Export payment cancellation failed:', error);
             return fail(res, 500, 'Unable to cancel payment.');
+        }
+    },
+
+    /** DELETE /export-payments/admin/:paymentId — terminal rows only. */
+    adminDelete: async (req, res) => {
+        try {
+            const paymentId = req.params?.paymentId;
+            const idCheck = validateUuid(paymentId, 'paymentId');
+            if (!idCheck.ok) return sendUuidError(res, idCheck.message);
+
+            const payment = await Model.readById(paymentId);
+            if (!payment) return fail(res, 404, 'Payment not found.');
+            if (!['rejected', 'cancelled'].includes(payment.status)) {
+                return fail(res, 409, 'Only rejected or cancelled payments can be deleted.');
+            }
+            const deleted = await Model.deleteTerminal(paymentId);
+            if (!deleted) return fail(res, 409, 'Payment status changed. Refresh and try again.');
+
+            recordAuditLog({
+                userId: payment.userId,
+                action: 'EXPORT_PAYMENT_DELETE',
+                entityType: 'export_payment',
+                entityId: paymentId,
+                summary: `Deleted ${payment.status} export payment ${payment.upiTxnId}`,
+                metadata: { status: payment.status, amount: payment.amount, plan: payment.plan },
+                req,
+            });
+            return res.status(200).json({ responseType: 'S', responseValue: { deleted: true } });
+        } catch (error) {
+            logger.error('Export payment deletion failed:', error);
+            return fail(res, 500, 'Unable to delete payment.');
         }
     },
 

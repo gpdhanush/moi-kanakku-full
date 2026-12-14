@@ -128,13 +128,13 @@ void main() {
     expect(parsed?.defaultPlan.upiUri, 'legacy');
   });
 
-  test('accepts only 12-digit UPI transaction IDs', () {
-    expect(ExportPaymentServices.txnIdPattern.hasMatch('123456789012'), isTrue);
-    expect(ExportPaymentServices.txnIdPattern.hasMatch('12345678901'), isFalse);
-    expect(
-      ExportPaymentServices.txnIdPattern.hasMatch('12345678901A'),
-      isFalse,
-    );
+  test('accepts only valid 12-digit UPI transaction IDs', () {
+    expect(ExportPaymentServices.isValidTxnId('123456789012'), isTrue);
+    expect(ExportPaymentServices.isValidTxnId('12345678901'), isFalse);
+    expect(ExportPaymentServices.isValidTxnId('12345678901A'), isFalse);
+    expect(ExportPaymentServices.isValidTxnId('000000000000'), isFalse);
+    expect(ExportPaymentServices.isValidTxnId('111111111111'), isFalse);
+    expect(ExportPaymentServices.isValidTxnId('11111111111'), isFalse);
   });
 
   testWidgets('unpaid user sees QR code and transaction ID validation', (
@@ -149,7 +149,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.enterText(find.byType(TextFormField), '12345');
+    await tester.enterText(find.byType(TextFormField), '000000000000');
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(
@@ -203,6 +203,11 @@ void main() {
     expect(extractUpiTxnId('123456789012'), '123456789012');
     expect(extractUpiTxnId('UPI Ref No: 1234 5678 9012'), '123456789012');
     expect(extractUpiTxnId('UTR 1234-5678-9012 paid'), '123456789012');
+    expect(extractUpiTxnId('UPI Ref No: 000000000000'), isNull);
+    expect(
+      extractUpiTxnId('invalid 111111111111, valid 123456789012'),
+      '123456789012',
+    );
     expect(extractUpiTxnId('ref 12345'), isNull);
     expect(extractUpiTxnId('1234567890123'), isNull);
     expect(extractUpiTxnId(null), isNull);

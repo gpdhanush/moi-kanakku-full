@@ -158,8 +158,16 @@ class ExportPaymentStatus {
 class ExportPaymentServices {
   final Connection connection = Connection();
 
-  /// UPI reference numbers (UTR) are 12 digits.
-  static final RegExp txnIdPattern = RegExp(r'^\d{12}$');
+  /// UPI reference numbers (UTR) use 12 ASCII digits and cannot repeat one digit.
+  static final RegExp _txnIdPattern = RegExp(r'^[0-9]{12}$');
+  static final RegExp _repeatedDigitTxnIdPattern = RegExp(r'^([0-9])\1{11}$');
+
+  /// Whether [value] contains a plausible 12-digit UPI reference number.
+  static bool isValidTxnId(String? value) {
+    final txnId = value?.trim() ?? '';
+    return _txnIdPattern.hasMatch(txnId) &&
+        !_repeatedDigitTxnIdPattern.hasMatch(txnId);
+  }
 
   Future<ExportPaymentStatus?> getStatus({bool showLoading = true}) async {
     final response = await connection.getData(

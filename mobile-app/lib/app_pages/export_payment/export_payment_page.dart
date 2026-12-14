@@ -50,14 +50,18 @@ Future<void> useExportCredit() async {
   );
 }
 
-/// First 12-digit UPI transaction ID (UTR) in [text], ignoring spaces and
-/// dashes inside it; null when there is none.
+/// First valid 12-digit UPI transaction ID (UTR) in [text], ignoring spaces
+/// and dashes inside it; null when there is none.
 @visibleForTesting
 String? extractUpiTxnId(String? text) {
   if (text == null) return null;
   final compact = text.replaceAll(RegExp(r'(?<=\d)[\s-]+(?=\d)'), '');
-  final match = RegExp(r'(?<!\d)\d{12}(?!\d)').firstMatch(compact);
-  return match?.group(0);
+  final candidates = RegExp(r'(?<!\d)\d{12}(?!\d)').allMatches(compact);
+  for (final candidate in candidates) {
+    final txnId = candidate.group(0);
+    if (ExportPaymentServices.isValidTxnId(txnId)) return txnId;
+  }
+  return null;
 }
 
 class ExportPaymentPage extends StatefulWidget {
@@ -178,7 +182,7 @@ class _ExportPaymentPageState extends State<ExportPaymentPage> {
   String? _validateTxn(String? value, LanguageProvider lang) {
     final text = (value ?? '').trim();
     if (text.isEmpty) return lang.tr('exportPayment.txnRequired');
-    if (!ExportPaymentServices.txnIdPattern.hasMatch(text)) {
+    if (!ExportPaymentServices.isValidTxnId(text)) {
       return lang.tr('exportPayment.txnInvalid');
     }
     return null;

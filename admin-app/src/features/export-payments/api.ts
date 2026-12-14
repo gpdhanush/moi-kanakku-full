@@ -168,6 +168,18 @@ export const exportPaymentsApi = {
     }
   },
 
+  deleteTerminal: async (paymentId: string): Promise<void> => {
+    try {
+      const response = await apiClient.delete<ApiResponse<{ deleted: boolean }>>(
+        `/export-payments/admin/${encodeURIComponent(paymentId)}`,
+        { skipErrorHandler: true }
+      );
+      unwrap(response.data, 'Failed to delete payment.');
+    } catch (error) {
+      rethrow(error, 'Failed to delete payment.');
+    }
+  },
+
   getSettings: async (): Promise<ExportPaymentSettings> => {
     try {
       const response = await apiClient.get<ApiResponse<ExportPaymentSettings>>(
