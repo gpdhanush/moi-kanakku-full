@@ -732,7 +732,7 @@
     "txnHint": "12-digit UPI Ref No.",
     "txnHelp": "After paying, open the payment in your UPI app and copy the 12-digit UPI Ref No. / UTR.",
     "txnRequired": "Enter the UPI transaction ID",
-    "txnInvalid": "UPI transaction ID must be exactly 12 digits",
+    "txnInvalid": "Enter a valid 12-digit UPI reference number (UTR); it cannot be the same digit repeated.",
     "submit": "Submit for verification",
     "submitted": "Payment submitted for verification",
     "pendingTitle": "Payment under review",

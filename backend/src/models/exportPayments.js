@@ -193,6 +193,15 @@ const Model = {
         );
         return (result.affectedRows || 0) > 0;
     },
+
+    /** Permanently remove terminal records only; pending and approved rows are protected. */
+    async deleteTerminal(id) {
+        const [result] = await db.query(
+            `DELETE FROM export_payments WHERE id = ? AND status IN ('rejected', 'cancelled')`,
+            [toBinaryUUID(id)]
+        );
+        return (result.affectedRows || 0) > 0;
+    },
 };
 
 module.exports = Model;

@@ -11,6 +11,7 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  Trash2,
   X,
   XCircle,
 } from "lucide-react";
@@ -100,6 +101,7 @@ export default function ExportPayments() {
   const [remarks, setRemarks] = useState("");
   const [cancelTarget, setCancelTarget] = useState<ExportPayment | null>(null);
   const [cancelReason, setCancelReason] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<ExportPayment | null>(null);
 
   const queryClient = useQueryClient();
   const metaElement = usePageMeta({
@@ -155,6 +157,19 @@ export default function ExportPayments() {
       queryClient.invalidateQueries({ queryKey: ["admin", "export-payments"] });
     },
     onError: (err: Error) => toast({ title: "Cancellation failed", description: err.message, variant: "destructive" }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => {
+      if (!deleteTarget) throw new Error("Choose a payment record to delete.");
+      return exportPaymentsApi.deleteTerminal(deleteTarget.id);
+    },
+    onSuccess: () => {
+      toast({ title: "Payment record deleted" });
+      setDeleteTarget(null);
+      queryClient.invalidateQueries({ queryKey: ["admin", "export-payments"] });
+    },
+    onError: (err: Error) => toast({ title: "Delete failed", description: err.message, variant: "destructive" }),
   });
 
   const openReview = (payment: ExportPayment, action: "approve" | "reject") => {
@@ -445,6 +460,17 @@ export default function ExportPayments() {
                             <Ban className="h-4 w-4" />
                             Revoke access
                           </Button>
+                        ) : row.status === "rejected" || row.status === "cancelled" ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="gap-1 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => setDeleteTarget(row)}
+                            aria-label={`Delete ${row.status} payment for ${row.userName || "user"}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            Delete
+                          </Button>
                         ) : (
                           <span className="text-sm text-muted-foreground">—</span>
                         )}
@@ -611,6 +637,36 @@ export default function ExportPayments() {
             >
               {cancelMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Confirm cancellation
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete payment record permanently?</DialogTitle>
+            <DialogDescription>
+              This removes the {deleteTarget?.status} payment from the payments list. A small audit entry will remain. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteTarget && (
+            <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-muted/40 p-3 text-sm">
+              <dt className="text-muted-foreground">User</dt>
+              <dd className="font-medium">{displayValue(deleteTarget.userName)}</dd>
+              <dt className="text-muted-foreground">UPI transaction ID</dt>
+              <dd className="font-mono">{deleteTarget.upiTxnId}</dd>
+            </dl>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleteMutation.isPending}>Keep record</Button>
+            <Button variant="destructive" onClick={() => deleteMutation.mutate()} disabled={!deleteTarget || deleteMutation.isPending}>
+              {deleteMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete permanently
             </Button>
           </DialogFooter>
         </DialogContent>
