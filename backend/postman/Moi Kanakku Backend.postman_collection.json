@@ -2962,7 +2962,7 @@
           }
         },
         {
-          "name": "POST /apis/transactions/list",
+          "name": "POST /apis/transactions/list (Moi Given diagnostic)",
           "request": {
             "method": "POST",
             "header": [
@@ -2972,10 +2972,10 @@
               }
             ],
             "url": "{{baseUrl}}/apis/transactions/list",
-            "description": "Uses the collection bearer token variable {{token}}.\n\nThe JSON body is an empty template; add the fields required by this endpoint.",
+            "description": "Uses the collection bearer token variable {{token}}. Diagnostic request for the Moi Given/Return list. Compare response `count` and `responseValue.length`.",
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"type\": \"RETURN\",\n  \"page\": 1,\n  \"limit\": 100\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -24,6 +24,7 @@ class AllTransactionsPage extends StatefulWidget {
 
 class _AllTransactionsPageState extends State<AllTransactionsPage> {
   static const int _pageSize = 30;
+  static const double _loadMoreThreshold = 400;
 
   final TransactionServices _txServices = TransactionServices();
   final SecureStorageService _storage = SecureStorageService();
@@ -71,9 +72,23 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
     if (!_scrollController.hasClients) return;
     if (!_paging.hasMore || _paging.isLoadingMore || _paging.isLoading) return;
     final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - 400) {
+    if (position.pixels >= position.maxScrollExtent - _loadMoreThreshold) {
       _loadTransactions(reset: false);
     }
+  }
+
+  void _loadMoreIfViewportIsUnderfilled() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+      if (!_paging.hasMore || _paging.isLoadingMore || _paging.isLoading) {
+        return;
+      }
+      if (_scrollController.position.extentAfter <= _loadMoreThreshold) {
+        _onScroll();
+      }
+    });
   }
 
   Future<void> _loadTransactions({
@@ -142,6 +157,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
             pageLoaded: pageToLoad,
           );
         });
+        _loadMoreIfViewportIsUnderfilled();
       } else {
         setState(() => _paging.applyFailure(reset: reset));
       }

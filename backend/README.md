@@ -60,11 +60,16 @@ A robust Node.js/Express REST API backend for the **Moi Kanakku** gift and trans
 npm run dev
 ```
 
-### Production Mode
+### Production Build and Server
 
 ```bash
+npm run build
 npm start
 ```
+
+The build stages `app.js`, `src/`, and `assets/` in `dist/`; it does not transpile the backend because it already runs as CommonJS JavaScript. `npm start` runs `dist/app.js`.
+
+For cPanel LiteSpeed/Passenger, keep the Node application root set to `backend/` and set its startup file to `dist/app.js`. Keep dependencies and `.env` in `backend/`, run `npm install` and `npm run build` from that directory after deployment, then request a Passenger restart. Set `UPLOAD_DIR` to the existing persistent uploads directory before switching the startup file so deployed uploads are not moved into the rebuildable `dist/` folder.
 
 The API server will listen on `http://localhost:3000/apis`.
 
